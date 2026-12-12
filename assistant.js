@@ -39,6 +39,14 @@ function matchContent(question){
 }
 function guidedReply(question){
  const q=clean(question).toLowerCase();
+ if(window.CAD_WORKSHOP){
+   if(/\b(zoom|pan|pinch|lost my drawing|fit to screen)\b/.test(q))return {text:"Drag in the drawing to pan. Pinch with two fingers or use the wheel to zoom. Press 0 or tap Fit to see the whole drawing. In the lab you can also select a shape and tap Selection to inspect just that feature. Dimensions stay the same.",route:"#/lab/2d",label:"Try the controls"};
+   if(/\b(placement|where (do|should) i start|test my skills|skip ahead)\b/.test(q))return {text:"Try nine quick questions to see which concepts to review. Your study plan includes examples and links. This practice does not change your official progress.",route:"#/workshop/placement",label:"Find my starting point"};
+   if(/\b(starter files?|screenshots?|reference (files?|models?)|troubleshoot\w*|walkthrough)\b/.test(q))return {text:"Work through the 96 × 56 mm plate. Compare your circles in LibreCAD and your Pad and Pocket in FreeCAD. The desktop guide also covers Fusion and Blender import checks.",route:"#/workshop/desktop",label:"Open files and troubleshooting"};
+   if(/\b(clearance|interference|limits of fit)\b/.test(q))return {text:"Subtract the largest shaft from the smallest hole to check worst-case clearance. A negative result means the allowed sizes can overlap. Check the other extreme before calling it a press fit.",route:"#/workshop/fits",label:"Compare limits"};
+   if(/\b(challenges?|drawing exercises?|drills?)\b/.test(q))return {text:"Start with one rectangle and progress to an audio control panel. Enter your own dimensions, then check each feature against the target. You can save the result as a DXF.",route:"#/workshop/drills",label:"Start drawing"};
+   if(/\b(interview|resume|résumé|career|jobs?)\b/.test(q))return {text:"Choose one of six paths. Use the sample brief to create an example you can measure and explain. Rehearse the interview question before opening the suggested answer.",route:"#/careers",label:"See career paths"};
+ }
  if(!q)return {text:"Type a question or select an example below.",route:"#/courses",label:"Browse lessons"};
  if(/\b(units?|millimeters?|mm|inches?|convert|dimension|tolerance|datum)\b/.test(q)){
   const specific=matchContent(question);if(specific)return specific;
@@ -103,7 +111,7 @@ async function ask(question){
    const response=await window.CAD_CLOUD.askTutor(q,context,history.slice(-4));
    if(response?.source==="model"&&typeof response.answer==="string"&&response.answer.trim()){
     modelText=response.answer;message("assistant",modelText,{route:fallback.route,label:fallback.label},"model");
-    usedAI=true;mode.textContent="Live AI tutor · response verified";
+    usedAI=true;mode.textContent="Live AI tutor · check important details";
    }else{
     error={code:"unverified_source"};
    }

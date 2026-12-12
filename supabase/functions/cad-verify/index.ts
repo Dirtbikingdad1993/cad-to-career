@@ -13,7 +13,8 @@ Deno.serve(async req=>{
   const r=await fetch(BASE+"/rest/v1/certificates?id=eq."+encodeURIComponent(id)+"&select=id,public_name,program_code,issued_at,revoked_at",{headers:{"apikey":SERVICE,"Authorization":"Bearer "+SERVICE}});
   if(!r.ok)return reply({error:"Verification temporarily unavailable"},503);
   const data=await r.json(),cert=data?.[0];
-  if(!cert)return reply({valid:false});
+  if(!cert || cert.program_code!=="cad-foundations")return reply({valid:false});
+  if(cert.revoked_at!==null)return reply({valid:false,revoked:true});
   return reply({valid:cert.revoked_at===null,revoked:Boolean(cert.revoked_at),id:cert.id,name:cert.public_name,program:"CAD Foundations",issuedAt:cert.issued_at});
  }catch(_){return reply({error:"Verification temporarily unavailable"},503)}
 });

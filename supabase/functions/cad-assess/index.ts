@@ -86,22 +86,25 @@ async function projectReview(req,user,body){
  const role=await reviewerRole(user.id);
  if(!role)return response(req,{error:"Reviewer access required."},403);
  if(body.action==="review_queue"){
-  const pending=await database("project_submissions","?status=eq.needs_review&project_id=gt.1&select=id,project_id,user_id,submitted_notes,evidence_paths,submitted_at&order=submitted_at.asc&limit=100");
+  const offset=Number.isSafeInteger(body.offset)&&body.offset>=0?body.offset:0;
+  const historyOffset=Number.isSafeInteger(body.historyOffset)&&body.historyOffset>=0?body.historyOffset:0;
+  const workload=await database("rpc/cad_review_workload","","POST",{});
+  const history=await database("project_reviews","?select=submission_id,verdict,score,feedback,rubric,reviewed_at,project_submissions!inner(project_id,submitted_at)&order=reviewed_at.desc,id.desc&limit=21&offset="+historyOffset);
+  const pending=await database("project_submissions","?status=eq.needs_review&project_id=gt.1&select=id,project_id,user_id,submitted_notes,evidence_paths,submitted_at&order=submitted_at.asc,id.asc&limit=20&offset="+offset);
   const scans=pending.length?await database("evidence_scans","?submission_id=in.("+pending.map(row=>row.id).join(",")+")&select=submission_id,cleared"):[];
   const results=new Map(scans.map(x=>[x.submission_id,x.cleared]));
-  return response(req,{role,pending:pending.map(row=>({...row,clearance:results.get(row.id)===true?"cleared":results.has(row.id)?"blocked":"pending"}))});
+  return response(req,{role,workload,history:history.slice(0,20),moreHistory:history.length>20,pending:pending.map(row=>({...row,clearance:results.get(row.id)===true?"cleared":results.has(row.id)?"blocked":"pending"}))});
  }
  if(body.action!=="review")return response(req,{error:"Unsupported reviewer action"},400);
  const id=String(body.submissionId||"");
- const verdict=String(body.verdict||""),score=Number(body.score);
- if(!uid(id)||!["approved","changes_requested","rejected"].includes(verdict)||!Number.isInteger(score)||score<0||score>100)
-  return response(req,{error:"Invalid review fields"},400);
- const feedback=String(body.feedback||"").slice(0,2500);
- // Row lock, self-review ban, reviewer lookup, rubric threshold and
- // review+status update are all committed in ONE database transaction.
- const result=await database("rpc/cad_finish_review","","POST",{
-  p_submission_id:id,p_reviewer_id:user.id,p_verdict:verdict,
-  p_score:score,p_feedback:feedback
+ const verdict=String(body.verdict||""),points=body.points;
+ const feedback=typeof body.feedback==="string"?body.feedback.trim():"";
+ if(/\[[^\]]+\]/.test(feedback))return response(req,{error:"Replace the template placeholders before recording your decision."},400);
+ if(!uid(id)||!["approved","changes_requested","rejected"].includes(verdict)||!Array.isArray(points)||points.length!==4||
+   points.some((n,i)=>!Number.isInteger(n)||n<0||n>[40,25,20,15][i])||feedback.length<12||feedback.length>2500)
+   return response(req,{error:"Complete the four scoring criteria and add specific feedback."},400);
+ const result=await database("rpc/cad_score_review","","POST",{
+  p_submission_id:id,p_reviewer_id:user.id,p_verdict:verdict,p_feedback:feedback,p_points:points
  });
  return response(req,{ok:true,id,verdict:result.verdict,score:result.score});
 }
@@ -143,6 +146,7 @@ async function issueCertificate(req,user,body){
  const name=String(body.publicName||"").trim();
  if(name.length<2||name.length>80)return response(req,{error:"Enter a certificate display name (2–80 characters)."},400);
  let existing=data.certificates.find(x=>x.program_code==="cad-foundations");
+ if(existing?.revoked_at)return response(req,{error:"This credential was revoked. Contact the operator to request a review."},409);
  if(existing)return response(req,{certificate:existing,issued:false});
  const out=await database("certificates","","POST",{user_id:user.id,program_code:"cad-foundations",public_name:name});
  return response(req,{certificate:out?.[0],issued:true});

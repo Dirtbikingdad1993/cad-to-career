@@ -21,3 +21,5 @@ On a serious regression, roll Vercel back to the last verified deployment, prese
 ## Evidence screening
 
 Run scripts/scan_evidence.py every five minutes on a restricted Linux worker with Python 3, current ClamAV signatures under /var/lib/clamav and an isolated secret supplied as SUPABASE_SERVICE_ROLE_KEY. Never put that key in the public application, Git or a command line. Restrict outbound access to the project. Use a single worker and alert on nonzero exit, blocked records, a stale heartbeat or queue age over 15 minutes. No worker means uploads stay paused. Confirm the 25 MiB limit per file, 90 MiB combined, scanner heartbeat, rejection of mismatched types and isolation of pending evidence before inviting students. Quotas check existing usage before admission and are not a hard byte reservation. Investigate quarantined files without opening them. Check orphan reports against submissions before any authorized Storage API cleanup.
+
+Follow the [credential revocation procedure](credential-revocation.md) for invalid awards, appeals and verified deletion requests.

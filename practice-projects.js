@@ -420,6 +420,209 @@ window.CAD_PRACTICE_PROJECTS=[
       "Section and exterior views agree.",
       "The model can be edited without rebuilding from scratch."
     ]
+  },
+  {
+    "slug": "shaft-fit-study",
+    "title": "Shaft and spacer fit study",
+    "level": "Intermediate",
+    "track": "Mechanical drafting",
+    "hours": "2–3 hours",
+    "tools": "FreeCAD and the clearance calculator",
+    "brief": "Create an assembly with a shaft and spacer. Draw a section through their shared axis. Calculate the minimum and maximum clearance, then check a second combination of sizes.",
+    "specs": [
+      "Create a Ø12.00 ±0.03 mm shaft, 65 mm long.",
+      "Give the spacer a Ø24 mm outside, 16 mm length and Ø12.20 ±0.05 mm through bore.",
+      "Show a common axis and a section through both parts.",
+      "For revision B, change only the bore nominal to Ø12.05 mm."
+    ],
+    "steps": [
+      "Constrain each circular profile around the origin. Check that the bore stays concentric after a diameter edit.",
+      "Place the spacer near the middle of the shaft. Section along the shared axis and identify both mating diameters.",
+      "Make a table of limits. Subtract the largest shaft from the smallest bore, then reverse the extremes to find maximum clearance.",
+      "Repeat for revision B. Explain why a nominal gap alone cannot establish fit."
+    ],
+    "deliverables": [
+      "An editable two-part assembly.",
+      "A dimensioned longitudinal section.",
+      "Two revision rows showing all four size limits and both gaps.",
+      "A short explanation of what a size-only check misses."
+    ],
+    "checks": [
+      "Revision A diametral clearance runs from 0.12 to 0.28 mm.",
+      "Revision B runs from −0.03 to +0.13 mm, allowing interference or clearance.",
+      "Radial clearance is half the diametral value for concentric parts.",
+      "The section and feature tree still agree after editing the bore."
+    ]
+  },
+  {
+    "slug": "studio-plan-elevation",
+    "title": "Studio plan and coordinated elevation",
+    "level": "Beginner",
+    "track": "Architectural drafting",
+    "hours": "2–4 hours",
+    "tools": "LibreCAD or another 2D drafting tool",
+    "brief": "Draw a 4,800 × 3,600 mm studio at full model size. Place a 900 mm door opening 600 mm from a corner. Make a 1:50 plan and a matching wall elevation with a sign centered over the opening. Mark assumptions. Use only as drafting practice.",
+    "specs": [
+      "Use inside faces enclosing a 4,800 × 3,600 mm room, 2,700 mm high. Draw 100 mm walls outside that footprint.",
+      "On the long wall, start a 900 mm wide, 2,100 mm high opening 600 mm from the left inside corner.",
+      "Center a 300 × 100 mm sign over the opening. Its bottom is 2,300 mm above the floor.",
+      "Show a plan and inside elevation at 1:50. This is a drawing exercise without construction or code approval."
+    ],
+    "steps": [
+      "Set millimeters. Create layers for walls, openings, annotations and reference lines. Draft at full size.",
+      "Break both wall lines for the opening. Show the assumed door swing and note the assumption.",
+      "Project the jambs into the elevation looking directly at that wall. Mark the direction on the plan.",
+      "Make a 1:50 layout. Disable automatic page fitting. Check the PDF against two known dimensions.",
+      "Move the opening 150 mm to the right. Update the sign and dimensions in both views."
+    ],
+    "deliverables": [
+      "An editable layered drawing with both views.",
+      "A scaled PDF with title, scale and revision.",
+      "A before-and-after dimension chain for the wall.",
+      "An assumption list and markups showing the changes."
+    ],
+    "checks": [
+      "The original chain closes at 600 + 900 + 3,300 = 4,800 mm.",
+      "The inside room prints at 96 × 72 mm and the opening at 18 mm at 1:50.",
+      "The original sign centerline is 1,050 mm from the left corner.",
+      "The revised sign centerline is 1,200 mm and the clear room size stays fixed."
+    ]
+  },
+  {
+    "slug": "spacer-inspection",
+    "title": "Spacer drawing and inspection plan",
+    "level": "Intermediate",
+    "track": "CNC and manufacturing design",
+    "hours": "2–3 hours",
+    "tools": "FreeCAD, TechDraw and a spreadsheet",
+    "brief": "Create a dimensioned spacer and an inspection table. Pick a repeatable reference surface, locate the bore from that reference and show an enlarged detail. Flag access questions for manufacturing review.",
+    "specs": [
+      "Use a 40 × 30 × 10 mm rectangular spacer. Allow ±0.10 mm on thickness.",
+      "Locate one Ø10.00 ±0.05 mm through bore at X = 16 and Y = 12 mm, each ±0.10 mm from the left and bottom edges.",
+      "Label the front face and both reference edges on the drawing.",
+      "Practice readings in mm are thickness 10.04, X 16.06, Y 11.88 and bore 10.03."
+    ],
+    "steps": [
+      "Constrain the profile and bore. Draw the top view and an aligned section through the bore center.",
+      "Dimension from the stated edges. Add the through note and an enlarged detail without duplicating driving dimensions.",
+      "Tabulate nominal size, tolerance, minimum, maximum, reading and decision for each characteristic.",
+      "Reopen the STEP file. Verify scale and bore position. Distinguish model measurements from the supplied sample data.",
+      "Flag exceptions. The client requests Y = 13 mm in revision B. Update the model, drawing and limits table, leaving the earlier readings in revision A."
+    ],
+    "deliverables": [
+      "A STEP export checked in a separate document.",
+      "An annotated drawing with revision and units.",
+      "An inspection table with a decision per row.",
+      "A handoff note on the exception and the revision."
+    ],
+    "checks": [
+      "The original Y range is 11.90–12.10 mm. The reading is 0.02 mm below the limit.",
+      "The thickness, X and bore readings are within the stated limits.",
+      "The neutral solid has a through bore and an overall length of 40 mm.",
+      "Revision B shows a Y range of 12.90–13.10 mm with no sample measurement claimed."
+    ]
+  },
+  {
+    "slug": "stand-variants",
+    "title": "Two device stand variants",
+    "level": "Intermediate",
+    "track": "3D printing and product design",
+    "hours": "2–4 hours",
+    "tools": "FreeCAD or Fusion and a mesh viewer",
+    "brief": "Measure a device with and without its case. Create a parameter for slot width, generate both stand variants and compare print orientations. Keep predicted and measured results separate.",
+    "specs": [
+      "Use your measurements or example thicknesses of 8.0 mm bare and 12.0 mm cased.",
+      "Use a rectangular 90 × 55 × 24 mm base. Cut a slot 14 mm deep along the full 90 mm length, centered across the 55 mm direction.",
+      "Allow 0.4 mm per side in the model. Label this a trial allowance.",
+      "Keep the outer size and floor thickness fixed in both variants."
+    ],
+    "steps": [
+      "Name the device thickness and side allowance. Derive slot width as thickness plus twice the allowance.",
+      "Sketch the base and cut the slot symmetrically about its center plane. Save a bare-device version.",
+      "Change just the device thickness and save the cased version. Compare sections at the same scale.",
+      "Export both STL meshes in millimeters. Reopen and check the envelope, slot and floor.",
+      "Sketch two print orientations. Identify where support or dimensional error could affect fit. A physical print is optional."
+    ],
+    "deliverables": [
+      "Two editable versions and a parameter table.",
+      "Two STL exports with units in the filenames.",
+      "Section screenshots with measured slot widths.",
+      "An orientation comparison and an optional fit-test plan."
+    ],
+    "checks": [
+      "With the example data, the slots are 8.8 and 12.8 mm wide.",
+      "The slot depth leaves 10 mm below the cut.",
+      "Both imported meshes measure 90 mm along the same axis.",
+      "Measurements, sample inputs and predictions are clearly labeled."
+    ]
+  },
+  {
+    "slug": "folded-cover",
+    "title": "Folded tray and removable cover",
+    "level": "Intermediate",
+    "track": "Industrial fabrication",
+    "hours": "3–5 hours",
+    "tools": "A sheet-metal CAD workbench or 2D drafting tool",
+    "brief": "Develop an instrument enclosure with a removable cover. Match the hole pattern in both parts and compare folded and flat views. Mark bend data that must be confirmed by a fabricator.",
+    "specs": [
+      "Create a concept tray with a 160 × 90 mm outside footprint and two 35 mm high long sides.",
+      "Show 15 mm inward top flanges on the long sides and a separate 160 × 90 mm flat cover. Use 1.5 mm nominal sheet.",
+      "Use four Ø4 mm holes at X = 15 and 145 mm and Y = 8 and 82 mm from a common projected corner.",
+      "Show an illustrative flat layout. Leave bend deductions, tooling clearance and minimum edge margins for fabrication review."
+    ],
+    "steps": [
+      "Draw a section showing both flanges and the separate cover. Label the two parts.",
+      "Project one hole layout onto the cover and flanges. Measure center distances instead of matching by eye.",
+      "Draw or unfold a preliminary development. Show four bend lines and record unconfirmed bend assumptions.",
+      "Create revision B with a 180 mm long cover and matching tray. Keep both end offsets at 15 mm.",
+      "Compare the plan, development and parts list. Add a hold note indicating that the design needs a fabricator’s review."
+    ],
+    "deliverables": [
+      "A folded section and top view with part identifiers.",
+      "An illustrative flat view labeled pending fabricator review.",
+      "A parts list with quantities, thickness and revision.",
+      "An overlay check showing alignment before and after the change."
+    ],
+    "checks": [
+      "Each hole axis coincides in cover and flange views.",
+      "The original center spacings are 130 and 74 mm.",
+      "After revision the far X coordinate is 165 mm and horizontal spacing is 150 mm.",
+      "The development shows all four bends and flags tooling data as unconfirmed."
+    ]
+  },
+  {
+    "slug": "organizer-revision",
+    "title": "Organizer cut list and material revision",
+    "level": "Intermediate",
+    "track": "Furniture and woodworking design",
+    "hours": "2–4 hours",
+    "tools": "FreeCAD and LibreCAD or equivalent tools",
+    "brief": "Design a flat-pack organizer. Change the sheet thickness from 12 to 15 mm while holding the overall width constant. Recalculate the clear opening and record every affected part.",
+    "specs": [
+      "Keep the outside envelope 420 mm wide, 180 mm deep and 260 mm high.",
+      "Use two full-height sides and three horizontal panels between them. Use flush top and bottom and center the middle shelf vertically.",
+      "Start with 12 mm panels. Repeat with 15 mm panels of the same depth.",
+      "Use simple butt joints with no extra allowance in this digital study. Mark real fastening and fit details for review."
+    ],
+    "steps": [
+      "Name width, height, depth and panel thickness. Make the horizontal length depend on both sides.",
+      "Position the bottom, middle and top. Draw the elevation and section through one joint.",
+      "Create an exploded view with part labels. Group identical pieces in the cut list and include quantities.",
+      "Change the material thickness. Export a second cut list and compare shelf length and both equal vertical openings.",
+      "Measure the outside envelope and explain which parameters should stay fixed for another revision."
+    ],
+    "deliverables": [
+      "Two editable designs with named dimensions.",
+      "An exploded assembly with five identified pieces.",
+      "A cut list per revision with length, depth, thickness and quantity.",
+      "A dimensioned joint section and an opening comparison."
+    ],
+    "checks": [
+      "The three horizontal pieces shorten from 396 mm to 390 mm.",
+      "The two side pieces retain their 260 × 180 mm face dimensions.",
+      "Each clear vertical opening changes from 112 mm to 107.5 mm.",
+      "The five-piece assembly retains a 420 mm overall width."
+    ]
   }
 ];
 })();

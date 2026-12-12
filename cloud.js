@@ -16,14 +16,15 @@ function emit(){window.dispatchEvent(new CustomEvent("cad-auth-change",{detail:{
 function errMessage(body,status){return String(body?.msg||body?.error_description||body?.message||body?.error||"Cloud request failed ("+status+").")}
 async function request(path,method,body,authed,options){
   if(!url||!publishable)throw Error("Cloud configuration unavailable.");
-  const headers={"apikey":publishable};
+  // Anonymous certificate GET uses the same simple request as /verify.
+  const headers=path.startsWith("/functions/v1/cad-verify?")&&!authed?{}:{"apikey":publishable};
   if(body!==undefined&&!(body instanceof Blob)&&!(body instanceof File))headers["Content-Type"]="application/json";
   if(authed){let token=await accessToken();headers["Authorization"]="Bearer "+token}
   if(options?.headers)Object.assign(headers,options.headers);
   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),Math.min(45000,Math.max(1000,Number(options?.timeoutMs)||20000)));
   try{
     const res=await fetch(url+path,{method:method||"GET",headers:headers,body:body===undefined?undefined:body instanceof Blob||body instanceof File?body:JSON.stringify(body),signal:controller.signal});
-    const str=await res.text(),parsed=str?(str.startsWith("{")||str.startsWith("[")?JSON.parse(str):str):null;
+    const str=await res.text(),parsed=str?(str.startsWith("{")||str.startsWith("[")||str==="true"||str==="false"?JSON.parse(str):str):null;
     if(!res.ok){const error=new Error(errMessage(parsed,res.status));error.status=res.status;error.code=typeof parsed?.code==="string"?parsed.code:"";throw error}
     return parsed;
   }finally{clearTimeout(timeout)}
@@ -142,9 +143,9 @@ async function listSubmissions(){
   if(!user)return [];
   return request("/rest/v1/project_submissions?select=id,project_id,status,submitted_notes,evidence_paths,score,submitted_at,reviewed_at&order=submitted_at.desc","GET",undefined,true);
 }
-async function getReviewInfo(){
+async function getReviewInfo(offset=0){
   if(!user)return [];
-  return request("/rest/v1/project_reviews?select=submission_id,score,verdict,feedback,reviewed_at","GET",undefined,true);
+  return request("/rest/v1/project_reviews?select=submission_id,score,verdict,feedback,reviewed_at,rubric,project_submissions!inner(project_id,submitted_at)&order=reviewed_at.desc,id.desc&limit=21&offset="+Number(offset),"GET",undefined,true);
 }
 
 async function assess(action,payload){
@@ -158,8 +159,8 @@ async function getOfficialQuestions(lessonId){return assess("quiz_questions",{le
 async function gradeOfficialQuiz(lessonId,responses){return assess("quiz_submit",{lessonId,responses})}
 async function confirmOfficialExercise(lessonId){return assess("exercise",{lessonId})}
 async function gradeOfficialGeometry(shapes){return assess("project1",{shapes})}
-async function loadReviewQueue(){return assess("review_queue")}
-async function reviewProject(submissionId,verdict,score,feedback){return assess("review",{submissionId,verdict,score,feedback})}
+async function loadReviewQueue(offset=0,historyOffset=0){return assess("review_queue",{offset,historyOffset})}
+async function reviewProject(submissionId,verdict,points,feedback){return assess("review",{submissionId,verdict,points,feedback})}
 async function issueCertificate(publicName){return assess("issue_certificate",{publicName})}
 async function signedEvidence(submissionId,path){return assess("review_file",{submissionId,path})}
 async function verifyCertificate(id){return request("/functions/v1/cad-verify?id="+encodeURIComponent(id),"GET",undefined,false)}

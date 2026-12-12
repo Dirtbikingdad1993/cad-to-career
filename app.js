@@ -16,7 +16,7 @@ function icon(name){var shapes={home:'<path d="m3 10 9-7 9 7v10H3z"/><path d="M9
 var nav=[["#/","Overview","home"],["#/courses","Courses","book"],["#/lab/2d","2D CAD Lab","lab"],["#/projects","Projects","layers"],["#/dashboard","Dashboard","chart"],["#/portfolio","Portfolio","user"],["#/certificate","Certificate","award"],["/support","Support us","heart"]];
 function page(){return location.hash.slice(1)||"/"}
 function navItem(n){return '<a class="nav '+(page()===n[0]?"active":"")+'" href="'+n[0]+'">'+icon(n[2])+escapeHtml(n[1])+'</a>'}
-function layout(html,title){root.innerHTML='<div class="shell"><aside class="sidebar"><a class="brand" href="#/"><img class="tag-logo" src="/resources/cad-wordmark.svg" alt="CAD to Career" /></a><div class="section">LEARNING WORKSPACE</div>'+nav.slice(0,4).map(navItem).join("")+'<div class="section">YOUR JOURNEY</div>'+nav.slice(4).map(navItem).join("")+'<div class="sidebar-bottom">' + sidebarCloudHtml() + '<a class="nav" href="#/settings">'+icon("settings")+'Settings & export</a></div></aside><main class="main"><header class="topbar"><div class="breadcrumbs">CAD to Career / <strong>'+escapeHtml(title)+'</strong></div><a class="mobile-heading" href="#/"><img class="tag-logo" src="/resources/cad-wordmark.svg" alt="CAD to Career" /></a><div class="top-actions">' + topCloudHtml() + '</div></header><div class="content">'+html+'<footer class="footer"><a href="#/careers">Career paths</a> · <a href="/courses">Course directory</a> · CAD to Career · Free technical education · Guest work stays on this device; signed-in work syncs privately to the cloud · No certificate is awarded without verified assessment. · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a> · <a href="/support">Support free CAD education</a></footer></div></main><nav class="mobilebar" aria-label="Mobile navigation">'+nav.slice(0,5).map(function(n){return '<a href="'+n[0]+'" class="'+(page()===n[0]?"active":"")+'">'+icon(n[2])+escapeHtml(n[1])+'</a>'}).join("")+'</nav></div>'}
+function layout(html,title){root.innerHTML='<div class="shell"><aside class="sidebar"><a class="brand" href="#/"><img class="tag-logo" src="/resources/cad-wordmark.svg" alt="CAD to Career" /></a><div class="section">LEARNING WORKSPACE</div>'+nav.slice(0,4).map(navItem).join("")+navItem(["#/workshop/drills","Practice workshop","layers"])+'<div class="section">YOUR JOURNEY</div>'+nav.slice(4).concat([["#/careers","Career paths","chart"]]).map(navItem).join("")+'<div class="sidebar-bottom">' + sidebarCloudHtml() + '<a class="nav" href="#/settings">'+icon("settings")+'Settings & export</a></div></aside><main class="main"><header class="topbar"><div class="breadcrumbs">CAD to Career / <strong>'+escapeHtml(title)+'</strong></div><a class="mobile-heading" href="#/"><img class="tag-logo" src="/resources/cad-wordmark.svg" alt="CAD to Career" /></a><div class="top-actions">' + topCloudHtml() + '</div></header><div class="content">'+html+'<footer class="footer"><a href="#/careers">Career paths</a> · <a href="/courses">Course directory</a> · CAD to Career · Free technical education · Guest work stays on this device; signed-in work syncs privately to the cloud · No certificate is awarded without verified assessment. · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a> · <a href="/support">Support free CAD education</a></footer></div></main><nav class="mobilebar" aria-label="Mobile navigation">'+nav.slice(0,5).map(function(n){return '<a href="'+n[0]+'" class="'+(page()===n[0]?"active":"")+'">'+icon(n[2])+escapeHtml(n[1])+'</a>'}).join("")+'</nav></div>'}
 function pct(n,total){return total?Math.min(100,Math.round(n/total*100)):0}
 function lessonDone(n){return state.completed.indexOf(n)!==-1}
 function validLessonId(n){return Number.isInteger(n)&&content.lessons.some(function(l){return l.id===n})}
@@ -36,7 +36,7 @@ function overview(){
       <div><p class="workbook-meta">Free course · CAD foundations</p>
         <h1>Draw your first mounting plate.</h1>
         <p>How would you tell someone exactly where to drill four holes? Start with units and coordinates on your phone, then lay out the plate in the 2D lab.</p>
-        <div class="actions"><a class="btn primary" href="${lessonLink}">${lessonAction}</a><a class="text-link" href="/courses">Course outline</a></div>
+        <div class="actions"><a class="btn primary" href="${lessonLink}">${lessonAction}</a><a class="btn" href="#/workshop/drills">Try a drawing</a><a class="text-link" href="#/workshop/placement">Know CAD already?</a></div>
       </div>
       <figure><img src="/resources/mounting-plate.svg" width="440" height="274" alt="Top view of a 120 by 70 mm plate with four 8 mm holes."/>
         <figcaption><strong>Precision mounting plate</strong><span>Top view · mm</span></figcaption>
@@ -44,8 +44,9 @@ function overview(){
     </section>
     <section class="bench-section"><h2>Your workbook</h2><p class="bench-count">${done} of ${content.lessons.length} lessons confirmed · ${passedCount()} of 5 projects validated locally</p>
       <a class="bench-row" href="${lessonLink}"><small>${next ? 'Current lesson' : 'Project work'}</small><strong>${next ? escapeHtml(next.title) : 'Review your projects'}</strong><span>${next ? escapeHtml(next.unit) : 'Portfolio'}</span></a>
-      <a class="bench-row" href="#/lab/2d"><small>Drafting lab</small><strong>Lay out the hole pattern</strong><span>Browser CAD</span></a>
-      <a class="bench-row" href="#/projects"><small>Project briefs</small><strong>Check and document your work</strong><span>5 assessed + ' +practiceCatalog.length+ ' practice</span></a>
+      <a class="bench-row" href="#/workshop/desktop"><small>Desktop guide</small><strong>From sketch to solid</strong><span>Start files and screenshots</span></a><a class="bench-row" href="#/lab/2d"><small>Drafting lab</small><strong>Lay out the hole pattern</strong><span>Browser CAD</span></a>
+      <a class="bench-row" href="#/projects"><small>Project briefs</small><strong>Check and document your work</strong><span>5 assessed + ${practiceCatalog.length} practice</span></a>
+      <a class="bench-row" href="#/careers"><small>Career paths</small><strong>Choose a project for your field</strong><span>6 paths and interview practice</span></a>
     </section>
     <section class="bench-section"><h2>Moving to desktop CAD</h2><p>Choose a tool for the kind of drawing or model you want to make. <a class="text-link" href="/resources/phone-to-desktop-roadmap.md">Read the setup guide</a>.</p><ul class="tool-index">${software}</ul></section></div>`, 'Overview');
 }
@@ -53,8 +54,18 @@ function courses(){
  var groups={},total=content.lessons.length,core=content.lessons.filter(function(l){return !l.practiceOnly}).length;
  content.lessons.forEach(function(l){(groups[l.unit]||(groups[l.unit]=[])).push(l)});
  var html='<div class="eyebrow">STRUCTURED CURRICULUM</div><h1>CAD learning paths</h1><p class="muted">'+total+' detailed lessons, guided exercises, practice quizzes and five project milestones. The '+core+' core lessons belong to the existing certificate curriculum; additional lessons are practice-only and do not change certificate requirements. <a href="/resources/technical-references.html">Technical references ↗</a></p><progress class="progress-track" value="'+completedCount()+'" max="'+total+'" aria-label="Lessons completed"></progress><p class="smalltext muted">'+completedCount()+' of '+total+' lessons recorded in your learning workspace</p>';
- Object.keys(groups).forEach(function(unit){html+=titleBlock("COURSE MODULE",escapeHtml(unit),groups[unit].length+" lessons")+'<div class="list">'+groups[unit].map(function(l){return '<a class="listitem" href="#/learn/'+l.slug+'"><div class="step">'+(lessonDone(l.id)?"✓":l.id)+'</div><div class="listcontent"><strong>'+escapeHtml(l.title)+'</strong><p>'+escapeHtml(l.practice)+'</p><span class="smalltext muted">'+(l.practiceOnly?'Additional practice':'Core curriculum')+'</span></div><span class="badge '+(lessonDone(l.id)?"done":"")+'">'+(lessonDone(l.id)?"Confirmed":"Start")+'</span></a>'}).join("")+'</div>'});
+ html+='<nav class="study-links" aria-label="Learning shortcuts"><a href="#/workshop/placement">Find my starting point</a><a href="#/workshop/drills">8 drawing challenges</a><a href="#/workshop/desktop">Desktop guide &amp; files</a><a href="#/careers">6 career paths</a></nav>';
+ Object.keys(groups).forEach(function(unit){html+=titleBlock("COURSE MODULE",escapeHtml(unit),groups[unit].length+" lessons")+'<div class="list">'+groups[unit].map(function(l){return '<a class="listitem" href="#/learn/'+l.slug+'"><div class="step">'+(lessonDone(l.id)?"✓":l.id)+'</div><div class="listcontent"><strong>'+escapeHtml(l.title)+'</strong><p>'+escapeHtml(l.practice)+'</p><span class="smalltext muted">'+(l.practiceOnly?'Additional practice':'Core curriculum')+(window.CAD_WORKSHOP?' · ~'+window.CAD_WORKSHOP.minutes[l.id-1]+' min':'')+'</span></div><span class="badge '+(lessonDone(l.id)?"done":"")+'">'+(lessonDone(l.id)?"Confirmed":"Start")+'</span></a>'}).join("")+'</div>'});
  layout(html,"Courses");
+}
+// Keep the original answer key on each radio button as we vary its position.
+function practiceOrder(){
+ const order=[0,1,2];
+ for(let i=2;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [order[i],order[j]]=[order[j],order[i]];
+ }
+ return order;
 }
 function lesson(slug){
  var l=content.lessons.find(function(x){return x.slug===slug});if(!l){notfound();return}
@@ -66,6 +77,7 @@ function lesson(slug){
  var steps=Array.isArray(guide.steps)&&guide.steps.length?guide.steps:(l.steps||[]);
  var html='<div class="lesson-page"><a class="lesson-back" href="#/courses">← All lessons</a>';
  html+='<header class="lesson-hero"><div class="lesson-hero-copy"><div class="lesson-kicker">'+escapeHtml(l.unit)+' <span> / </span> Lesson '+l.id+' of '+content.lessons.length+'</div><h1>'+escapeHtml(l.title)+'</h1><p class="lesson-intro">'+escapeHtml(l.body)+'</p><div class="lesson-tags"><span>'+(l.practiceOnly?'Additional practice':'Core curriculum')+'</span><span>'+(lessonDone(l.id)?'✓ Confirmed by you':'Not confirmed')+'</span></div></div><div class="lesson-hero-art" aria-hidden="true"><div class="blueprint-label">CAD TO CAREER <span>FIELD NOTES / '+String(l.id).padStart(2,'0')+'</span></div><svg viewBox="0 0 280 170" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M44 35h158v94H44z" stroke="currentColor" stroke-width="1.5"/><path d="M54 45h138v74H54z" stroke="currentColor" opacity=".2" stroke-dasharray="3 5"/><circle cx="73" cy="64" r="8" stroke="currentColor" stroke-width="1.5"/><circle cx="173" cy="64" r="8" stroke="currentColor" stroke-width="1.5"/><circle cx="73" cy="100" r="8" stroke="currentColor" stroke-width="1.5"/><circle cx="173" cy="100" r="8" stroke="currentColor" stroke-width="1.5"/><path d="M44 21h158M44 17v8M202 17v8M216 35v94M212 35h8M212 129h8" stroke="currentColor" opacity=".55"/><path d="M123 55v54M96 82h54" stroke="currentColor" opacity=".3" stroke-dasharray="3 5"/><path d="M230 111l16-9 16 9v20l-16 9-16-9zM230 111l16 10 16-10M246 121v19" stroke="currentColor" opacity=".5"/></svg><div class="blueprint-caption">DESIGN INTENT <span>•</span> PRACTICE <span>•</span> EVIDENCE</div></div></header>';
+ if(window.CAD_WORKSHOP)html+=window.CAD_WORKSHOP.metadata(l.id);
  html+='<nav class="lesson-outline" aria-label="On this lesson"><span class="outline-label">IN THIS LESSON</span><button type="button" data-lesson-jump="lesson-reading"><b>01</b> Learn</button><button type="button" data-lesson-jump="lesson-example"><b>02</b> Example</button><button type="button" data-lesson-jump="lesson-practice"><b>03</b> Practice</button><button type="button" data-lesson-jump="lesson-quiz"><b>04</b> Quiz</button></nav>';
  html+='<div class="lesson-notice">'+(l.practiceOnly?'Additional practice lesson: progress is a learning record and does not change certificate requirements.':'Core curriculum: sign in to take the separate server-graded knowledge assessment.')+'</div>';
  html+='<section class="lesson-block" id="lesson-reading" tabindex="-1"><div class="lesson-section-heading"><span class="lesson-section-number">01</span><div><div class="lesson-overline">BUILD THE FOUNDATION</div><h2>Understand the idea</h2><p>Learn the principle before reaching for a tool.</p></div></div><div class="lesson-reading">';
@@ -77,9 +89,10 @@ function lesson(slug){
  html+='<section class="lesson-block" id="lesson-example" tabindex="-1"><div class="lesson-section-heading"><span class="lesson-section-number">02</span><div><div class="lesson-overline">SEE HOW IT WORKS</div><h2>Worked example</h2><p>Follow the reasoning, not just the final answer.</p></div></div><div class="lesson-example"><div class="example-mark" aria-hidden="true">↗</div><div><div class="example-label">WORK IT THROUGH</div>'+(existingExample?'<p>'+escapeHtml(existingExample.text)+'</p>':'')+(guide.example?'<p>'+escapeHtml(guide.example)+'</p>':'')+'</div></div>';
  if(guide.question&&guide.answer)html+='<details class="lesson-check"><summary><span>QUICK CHECK</span> '+escapeHtml(guide.question)+'</summary><p>'+escapeHtml(guide.answer)+'</p></details>';
  html+='</section>';
+ if(window.CAD_WORKSHOP)html+=window.CAD_WORKSHOP.lessonExtra(l.id);
  html+='<section class="lesson-block" id="lesson-practice" tabindex="-1"><div class="lesson-section-heading"><span class="lesson-section-number">03</span><div><div class="lesson-overline">PUT IT INTO PRACTICE</div><h2>Guided practice</h2><p>Start on your phone. Use desktop CAD when the task calls for it.</p></div></div><div class="lesson-task"><div class="task-label">YOUR TASK</div><p>'+escapeHtml(l.practice)+'</p></div><ol class="lesson-steps">'+steps.map(function(step,i){return '<li><span aria-hidden="true">'+String(i+1).padStart(2,'0')+'</span><p>'+escapeHtml(step)+'</p></li>'}).join("")+'</ol>'+(guide.mistake?'<div class="lesson-caution"><strong>Common mistake to avoid</strong><p>'+escapeHtml(guide.mistake)+'</p></div>':'')+'<p class="lesson-reference"><a href="/resources/technical-references.html">Technical references and further reading ↗</a></p></section>';
  html+='<section class="lesson-block" id="lesson-quiz" tabindex="-1"><div class="lesson-section-heading"><span class="lesson-section-number">04</span><div><div class="lesson-overline">KNOWLEDGE CHECK</div><h2>Test your understanding</h2><p>'+(l.practiceOnly?'Practice feedback is recorded in your learning workspace.':'The local practice quiz is separate from official, server-graded questions.')+'</p></div></div>';
- html+='<form id="quizForm" data-id="'+l.id+'" class="lesson-quiz"><div class="quiz-intro"><strong>Three practice questions. Take your time.</strong><p>Practice score ≥80% (all three correct). Local practice scores do not award official course credit.</p></div>'+l.quiz.map(function(q,i){return '<fieldset class="quizq"><legend><span class="question-number">0'+(i+1)+'</span>'+escapeHtml(q.question)+'</legend><div class="options">'+q.options.map(function(opt,j){return '<label class="option"><input required type="radio" name="q'+i+'" value="'+("ABC"[j])+'"><span>'+escapeHtml(opt)+'</span></label>'}).join("")+'</div></fieldset>'}).join("")+'<div class="actions"><button class="btn primary" type="submit">Grade my answers</button></div><div id="quizResult" aria-live="polite">'+(quiz.passed?'<p class="notice">Last quiz: passed ('+quiz.score+'%).</p>':"")+'</div></form></section>';
+ html+='<form id="quizForm" data-id="'+l.id+'" class="lesson-quiz"><div class="quiz-intro"><strong>Three practice questions. Take your time.</strong><p>Practice score ≥80% (all three correct). Local practice scores do not award official course credit.</p></div>'+l.quiz.map(function(q,i){return '<fieldset class="quizq"><legend><span class="question-number">0'+(i+1)+'</span>'+escapeHtml(q.question)+'</legend><div class="options">'+practiceOrder().map(function(j){const opt=q.options[j];return '<label class="option"><input required type="radio" name="q'+i+'" value="'+("ABC"[j])+'"><span>'+escapeHtml(opt)+'</span></label>'}).join("")+'</div></fieldset>'}).join("")+'<div class="actions"><button class="btn primary" type="submit">Grade my answers</button></div><div id="quizResult" aria-live="polite">'+(quiz.passed?'<p class="notice">Best practice score · passed ('+quiz.score+'%).</p>':"")+'</div></form></section>';
  if(cloudUser()&&!l.practiceOnly){
   html+='<section class="panel" data-margin-top="20" aria-label="Official assessment"><div class="eyebrow">SERVER-VERIFIED KNOWLEDGE CHECK</div><h2>Official lesson assessment</h2><p class="muted">This assessment uses a separate question set, graded privately on the server. Five attempts per lesson are allowed in a rolling 24-hour period. Correct answers are not distributed to browsers. A quiz alone is not proof of design skill.</p><div id="officialExamContainer" aria-live="polite"><p>Loading official questions…</p></div></section>';
  }else if(!l.practiceOnly){
@@ -88,6 +101,8 @@ function lesson(slug){
  html+='<section class="lesson-confirm"><div><div class="lesson-overline">YOUR LEARNING RECORD</div><h2>Confirm practical work</h2><p>After passing the quiz and completing the task, confirm the work yourself. This is a learning record, not independent verification of practical skill.</p></div><label class="option"><input type="checkbox" id="exerciseConfirm" '+(lessonDone(l.id)?"checked":"")+'/><span>I personally completed the practical task and understand the lesson.</span></label><div class="actions"><button type="button" class="btn primary" id="completeLesson" data-lesson="'+l.id+'" '+(!quiz.passed?"disabled":"")+'>'+(lessonDone(l.id)?"Update confirmation":"Confirm lesson completed")+'</button></div></section>';
  html+='<nav class="lesson-bottom-nav" aria-label="Lesson navigation">'+(previous?'<a href="#/learn/'+previous.slug+'"><span>← PREVIOUS LESSON</span><strong>'+escapeHtml(previous.title)+'</strong></a>':'<a href="#/courses"><span>← COURSE</span><strong>All lessons</strong></a>')+(next?'<a class="next" href="#/learn/'+next.slug+'"><span>NEXT LESSON →</span><strong>'+escapeHtml(next.title)+'</strong></a>':'<a class="next" href="#/courses"><span>BACK TO COURSE →</span><strong>All lessons</strong></a>')+'</nav></div>';
  layout(html,l.title);
+ const diagram=document.getElementById("lessonSheet");
+ if(diagram&&window.CAD_VIEW)window.CAD_VIEW.mount(diagram);
  if(cloudUser()&&!l.practiceOnly)loadOfficialQuestions(l.id);
 }
 function projectCard(p){return '<a href="#/projects/'+p.id+'" class="card card-link"><div class="row between"><span class="badge">'+escapeHtml(p.level)+'</span><span class="badge '+(p.id===1&&state.project1&&state.project1.pass?"done":"pending")+'">'+(p.id===1&&state.project1&&state.project1.pass?"Locally validated":p.kind)+'</span></div><h3>0'+p.id+' · '+escapeHtml(p.title)+'</h3><p>'+escapeHtml(p.brief)+'</p><div class="row" data-wrap>'+p.skills.map(function(s){return '<span class="badge">'+escapeHtml(s)+'</span>'}).join("")+'</div></a>'}
@@ -142,6 +157,7 @@ function project(id){
    }
    html+='</section>';
  }
+ if(id>1&&window.CAD_REVIEWS)html+=window.CAD_REVIEWS.policy;
  layout(html,p.title);
  const availability=document.getElementById("uploadAvailability"),submission=document.getElementById("submissionForm");
  if(availability&&submission&&window.CAD_CLOUD?.uploadReady)CAD_CLOUD.uploadReady().catch(()=>false).then(ready=>{
@@ -175,7 +191,32 @@ function practiceFit(shapes,w,h,d,offset){
  if(remaining.length)missing.push("remove extra or misplaced shapes");
  return missing;
 }
-function lab(){var rects=state.lab.filter(function(s){return s.type==="rect"}).length;var circs=state.lab.filter(function(s){return s.type==="circle"}).length;var html='<div class="eyebrow">REAL GEOMETRY · MM UNITS</div><h1>Precision drafting lab</h1><p class="muted">Enter actual measurements, select shapes to edit or delete, undo changes and export editable JSON. Your work autosaves to this device. Project 1 can be checked against tolerance requirements.</p><div class="notice">Start with a blank drawing. Build the plate and all four holes using the numeric shape controls. Select + Rectangle and apply the 120 × 70 dimensions at (0, 0). Add four Ø8 circles. Set X to 15 or 105 and Y to 15 or 55, using each combination once. Apply each edit and check your drawing.</div><div class="toolstrip" data-margin-top="20"><button id="addRect" class="btn small">+ Rectangle</button><button id="addCircle" class="btn small">+ Circle</button><button id="undo" class="btn small">↶ Undo</button><button id="redo" class="btn small">↷ Redo</button><button id="removeShape" class="btn small">Delete selected</button><button id="resetLab" class="btn small warning">Clear all</button></div><div class="lab-layout"><div><div class="canvas-wrap" id="canvasWrap"><svg id="drawingSvg" viewBox="0 0 180 130" role="img" aria-label="Engineering geometry canvas. Tap shapes to select."></svg></div><p class="hint">Drawing origin: bottom-left at (0, 0). Grid spacing: 10 mm. Shape selection works by touch, mouse, or the keyboard-accessible entity list. Coordinates and measurements are numeric.</p><div class="actions"><button id="exportLab" class="btn small">'+icon("download")+' Export CAD JSON</button><button id="exportDxf" class="btn small">Export DXF</button><button id="exportSvg" class="btn small">Export SVG</button><label class="btn small">Import JSON <input type="file" id="importLab" accept=".json,application/json" data-hidden/></label></div></div><div class="stack"><div class="panel"><h3 id="editorTitle">Shape properties</h3><div class="fields" id="shapeEditor"></div><div id="shapeList" class="stack" role="group" aria-label="Keyboard-selectable drawing entities" data-margin-top="16"></div><div class="actions"><button id="applyShape" class="btn small primary">Apply dimensions</button></div></div><div class="panel"><h3>Drawing summary</h3><p><span class="stat">'+rects+'</span> rectangles<br><span class="stat">'+circs+'</span> circles</p><p class="smalltext muted">All lengths in millimeters. Coordinates are stored in document units.</p></div><div class="panel"><h3>Project 1 validator</h3><p>Target 120 × 70 mm plate, four 8 mm holes at the specified coordinates.</p><button class="btn primary" id="validateLab">Validate my geometry</button><details><summary>Two additional practice drawings</summary><p>Draw one plate at (0,0) with a hole at each corner, measured inward from both adjacent edges. Use ±0.25 mm for position and plate dimensions and ±0.15 mm for diameters. These checks give practice feedback only. Export your original work before starting over.</p><button type="button" class="btn" data-fit="160,55,5,12">Check nameplate · 160 × 55 · Ø5 · inset 12</button><button type="button" class="btn" data-fit="90,60,6,10">Check cover · 90 × 60 · Ø6 · inset 10</button><p id="practiceFeedback" role="status"></p></details><div id="gradingResult" aria-live="polite"></div></div></div></div>';layout(html,"CAD Lab");drawCanvas();editShape()}
+let labCamera={};
+function mountLabView(){
+ const svg=document.getElementById("drawingSvg");
+ if(!window.CAD_VIEW||!svg)return;
+ labCamera.box??=window.CAD_VIEW.frame(state.lab);
+ window.CAD_VIEW.mount(svg,{
+   camera:labCamera,
+   home:()=>window.CAD_VIEW.frame(state.lab),
+   fit:()=>window.CAD_VIEW.bounds(state.lab),
+   selection:()=>{
+     const shape=state.lab.find(item=>item.id===selected);
+     if(!shape){notify("Select a shape in the drawing or entity list first.");return null}
+     return window.CAD_VIEW.bounds([shape]);
+   }
+ });
+}
+function saveDrawingSvg(){
+ const clone=document.getElementById("drawingSvg").cloneNode(true);
+ clone.setAttribute("viewBox",window.CAD_VIEW.frame(state.lab).join(" "));
+ for(const attr of ["class","aria-describedby","aria-keyshortcuts","tabindex"])clone.removeAttribute(attr);
+ clone.querySelectorAll("[data-shape]").forEach(el=>{
+   for(const attr of ["role","tabindex","aria-pressed","data-shape"])el.removeAttribute(attr);
+ });
+ download("cad-to-career-drawing.svg",new XMLSerializer().serializeToString(clone),"image/svg+xml");
+}
+function lab(){var rects=state.lab.filter(function(s){return s.type==="rect"}).length;var circs=state.lab.filter(function(s){return s.type==="circle"}).length;var html='<div class="eyebrow">REAL GEOMETRY · MM UNITS</div><h1>Precision drafting lab</h1><a class="btn" href="#/workshop/drills">Practice 8 graded challenges</a><p class="muted">Enter actual measurements, select shapes to edit or delete, undo changes and export editable JSON. Your work autosaves to this device. Project 1 can be checked against tolerance requirements.</p><div class="notice">Start with a blank drawing. Build the plate and all four holes using the numeric shape controls. Select + Rectangle and apply the 120 × 70 dimensions at (0, 0). Add four Ø8 circles. Set X to 15 or 105 and Y to 15 or 55, using each combination once. Apply each edit and check your drawing.</div><div class="toolstrip" data-margin-top="20"><button id="addRect" class="btn small">+ Rectangle</button><button id="addCircle" class="btn small">+ Circle</button><button id="undo" class="btn small">↶ Undo</button><button id="redo" class="btn small">↷ Redo</button><button id="removeShape" class="btn small">Delete selected</button><button id="resetLab" class="btn small warning">Clear all</button></div><div class="lab-layout"><div><div class="canvas-wrap" id="canvasWrap"><svg id="drawingSvg" viewBox="0 0 180 130" role="group" aria-label="Drawing in millimeters. Select shapes with a tap, Enter or Space."></svg></div><p class="hint">Drawing origin: bottom-left at (0, 0). Grid spacing: 10 mm. Shape selection works by touch, mouse, or the keyboard-accessible entity list. Coordinates and measurements are numeric.</p><div class="actions"><button id="exportLab" class="btn small">'+icon("download")+' Export CAD JSON</button><button id="exportDxf" class="btn small">Export DXF</button><button id="exportSvg" class="btn small">Export SVG</button><label class="btn small">Import JSON <input type="file" id="importLab" accept=".json,application/json" data-hidden/></label></div></div><div class="stack"><div class="panel"><h3 id="editorTitle">Shape properties</h3><div class="fields" id="shapeEditor"></div><div id="shapeList" class="stack" role="group" aria-label="Keyboard-selectable drawing entities" data-margin-top="16"></div><div class="actions"><button id="applyShape" class="btn small primary">Apply dimensions</button></div></div><div class="panel"><h3>Drawing summary</h3><p><span class="stat">'+rects+'</span> rectangles<br><span class="stat">'+circs+'</span> circles</p><p class="smalltext muted">All lengths in millimeters. Coordinates are stored in document units.</p></div><div class="panel"><h3>Project 1 validator</h3><p>Target 120 × 70 mm plate, four 8 mm holes at the specified coordinates.</p><button class="btn primary" id="validateLab">Validate my geometry</button><details><summary>Two additional practice drawings</summary><p>Draw one plate at (0,0) with a hole at each corner, measured inward from both adjacent edges. Use ±0.25 mm for position and plate dimensions and ±0.15 mm for diameters. These checks give practice feedback only. Export your original work before starting over.</p><button type="button" class="btn" data-fit="160,55,5,12">Check nameplate · 160 × 55 · Ø5 · inset 12</button><button type="button" class="btn" data-fit="90,60,6,10">Check cover · 90 × 60 · Ø6 · inset 10</button><p id="practiceFeedback" role="status"></p></details><div id="gradingResult" aria-live="polite"></div></div></div></div>';layout(html,"CAD Lab");drawCanvas();editShape();mountLabView()}
 function fmt(n){return Number(n).toFixed(2).replace(/\.?0+$/,"")}
 function drawCanvas(){
  var s=document.getElementById("drawingSvg");if(!s)return;
@@ -197,6 +238,7 @@ function drawCanvas(){
  s.innerHTML=bg;
  s.querySelectorAll("[data-shape]").forEach(function(el){
   var pick=function(){selected=el.getAttribute("data-shape");drawCanvas();editShape()};
+  if(el.setAttribute)el.setAttribute("aria-pressed",String(el.getAttribute("data-shape")===selected));
   el.addEventListener("click",pick);
   el.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();pick()}});
  });
@@ -235,20 +277,36 @@ function validation(){var result=gradeProject1(state.lab);lastGrading=result;sta
 function supportPromptHtml(){var done=completedCount();if(done<3)return "";return '<section class="panel support-prompt" data-margin-top="20"><h3>You have confirmed '+done+' lessons. Nice work.</h3><p>CAD to Career stays free because supporters cover hosting and human project review. If it has helped you, a few dollars a month keeps it free for the next learner.</p><div class="actions"><a class="btn primary" href="/support">Support free CAD education</a><a class="btn ghost" href="/support#teams">Use it with a class or team</a></div></section>'}
 function careerPaths(){
  const tracks=[
-  ["Mechanical drafting",[3,10,12,28,37,46,47],"mechanical-parts-assembly","Explain which fit controls assembly and show a section view with the clearance."],
-  ["Architectural drafting fundamentals",[5,6,7,24,27,28,31],"dimensioned-shop-sign","Create a scaled room plan and a second elevation locating the sign. Show the scale and mark unverified site dimensions."],
-  ["Manufacturing drawings",[8,25,30,39,42,48],"bicycle-accessory-spacer","Choose a reference face and show how an inspector could check the finished drawing."],
-  ["3D printing and product design",[9,10,11,33,44,51],"adjustable-phone-stand","Measure a fit, change a parameter and compare two revisions. Document print orientation."],
-  ["Industrial fabrication",[7,12,35,43,45,52],"sheet-metal-instrument-case","Compare flat and folded dimensions and identify assumptions to confirm with the shop."],
-  ["Furniture and woodworking",[6,21,27,38,47,52],"flat-pack-desk-organizer","Produce a cut list and demonstrate how a change in board thickness affects the joints."]
+  ['Mechanical drafting',[3,10,12,28,37,46,47],'shaft-fit-study','Junior mechanical drafter','Update parts and assemblies from marked-up drawings. Prepare views, dimensions and revision records for review.',
+   'A section view, editable model, fit calculation and a marked-up revision.','How do you prove two parts fit across their allowed sizes?','Compare the smallest opening with the largest shaft, show both limits and name the effects the size calculation omits.'],
+  ['Architectural drafting',[5,6,7,24,27,28,31],'studio-plan-elevation','Entry-level architectural drafting assistant','Convert field notes into scaled plans and elevations. Update schedules and resolve missing dimensions with the design lead.',
+   'A plan, elevation and annotated PDF. At 1:50 the room outline should measure 96 × 72 mm on a correctly printed sheet.','An elevation disagrees with the plan. Where do you start?','Check units, shared references and revision labels, identify the conflicting dimension and request confirmation before changing it.'],
+  ['CNC and manufacturing design',[8,25,30,39,42,48],'spacer-inspection','Manufacturing CAD technician','Create part drawings and neutral exports for shop review. Check dimensions against the brief and document inspection requirements.',
+   'A STEP solid, dimensioned PDF, inspection table and a note identifying which dimensions affect fit.','What would you check after sending a solid to a supplier?','Open the exported model independently, measure the bore and length, and confirm that its units and revision match the drawing.'],
+  ['3D printing and product design',[9,10,11,33,44,51],'stand-variants','Product prototyping assistant','Maintain editable design files, prepare model variants and document how prototypes compare with requirements.',
+   'Two variants, a dimension table, an STL scale check and a revision note.','A prototype slot is too tight. How would you investigate?','Compare nominal and measured sizes, check scale and orientation, and isolate the change with a small fit sample.'],
+  ['Industrial fabrication',[7,12,35,43,45,52],'folded-cover','Junior fabrication detailer','Maintain shop drawings, part identifiers and bills of materials. Coordinate design revisions with fabrication staff.',
+   'Folded and flat views, a parts list and an annotated cover fit check.','Why can the flat length differ from the sum of outside dimensions?','Explain where bend allowance enters the calculation and which tooling and material inputs still need confirmation.'],
+  ['Furniture and woodworking design',[6,21,27,38,47,52],'organizer-revision','Cabinet drafting assistant','Produce panel drawings, elevations, part lists and assembly diagrams. Check material thickness and hardware clearances.',
+   'An exploded view, cut list, joint detail and before-and-after dimension table.','What happens to a shelf between two sides if each side gets 3 mm thicker?','At fixed outer width, the inside opening loses 6 mm. Show how that changes the shelf and its assembly clearances.']
  ];
- const html=tracks.map(([title,ids,slug,task])=>{
+ const html=tracks.map(([title,ids,slug,job,duties,deliverables,question,answer])=>{
    const next=ids.find(id=>!lessonDone(id));
    const project=practiceCatalog.find(p=>p.slug===slug);
-   const links=ids.map(id=>{const l=content.lessons.find(x=>x.id===id);return '<li><a href="#/learn/'+l.slug+'">'+escapeHtml(l.title)+'</a>'+(lessonDone(id)?' ✓':'')+'</li>'}).join("");
-   return '<article class="panel"><h2>'+title+'</h2><p>'+task+'</p><details><summary>'+ids.filter(lessonDone).length+' of '+ids.length+' lessons complete</summary><ol>'+links+'</ol></details><div class="actions">'+(next?'<a class="btn primary" href="#/learn/lesson-'+next+'">Continue at lesson '+next+'</a>':'')+'<a class="btn" href="#/projects/practice/'+slug+'">'+escapeHtml(project.title)+'</a></div></article>';
- }).join("");
- layout('<div class="eyebrow">CAREER PREPARATION</div><h1>Choose a drafting path</h1><p>Start with the first unfinished lesson on a path. Build a sample, check it, then explain the tradeoff you made. These are optional practice routes through the curriculum.</p><div class="grid two">'+html+'</div><section class="panel"><h2>Prepare for an interview</h2><p>Search for junior CAD drafter, drafting technician and CAD operator roles. Compare the listed software and drawing standards with your examples. Show one editable model and one dimensioned PDF. Remove customer names and proprietary details.</p><p>Try a two-minute walkthrough. What problem did the drawing solve? Which dimension had the largest effect on fit? What went wrong in your first revision and how did you verify the fix?</p><button class="btn" id="careerSummary">Download my project and résumé worksheet</button></section>',"Career paths");
+   const links=ids.map(id=>{const l=content.lessons.find(x=>x.id===id);return '<li><a href="#/learn/'+l.slug+'">'+escapeHtml(l.title)+'</a>'+(lessonDone(id)?' ✓':'')+'</li>'}).join('');
+   return `<article class="panel review-area"><h2>${title}</h2><strong>${job}</strong><p>${duties}</p><details class="ws-support"><summary>${ids.filter(lessonDone).length} of ${ids.length} lessons confirmed</summary><ol>${links}</ol></details><h3>Practice brief</h3><p>${escapeHtml(project.brief)}</p><p><strong>Prepare for your portfolio</strong> · ${deliverables}</p>
+   <div class="actions">${next?'<a class="btn primary" href="#/learn/lesson-'+next+'">Continue at lesson '+next+'</a>':''}<a class="btn" href="#/projects/practice/${slug}">${practiceComplete(project)?"Self-checked":"Open assignment"} · ${escapeHtml(project.title)}</a></div>
+   <h3>Interview question</h3><p>${question}</p><details class="ws-support"><summary>Compare your answer</summary><p>${answer}</p></details></article>`;
+ }).join('');
+ layout(`<div class="eyebrow">FREE CAREER PREPARATION</div><h1>Choose a drafting path</h1><p>These six practice paths use the existing course. Each includes an example entry-level role and a separate project brief. They are optional and do not add official credit.</p>
+ <div class="actions"><a href="#/workshop/placement" class="btn">Find my starting point</a><a class="btn" href="#/portfolio">Portfolio and downloads</a></div><div class="grid two">${html}</div>
+ <section class="panel review-area"><h2>Prepare your application</h2><ol>
+ <li><strong>Choose a role.</strong> Highlight three tasks in the job posting. Match each one with a drawing, measurement or revision you can explain.</li>
+ <li><strong>Write a project bullet.</strong> State what you made, how you checked it and what changed. For example, “Revised a FreeCAD practice plate from 96 to 120 mm wide and confirmed the four hole centers retained 12 mm edge offsets.” Only claim steps you actually completed.</li>
+ <li><strong>Build a two-project portfolio.</strong> Choose complementary projects. For each include a brief, one readable drawing, one decision, measured evidence and a limitation. Remove identifying information and check permission before sharing.</li>
+ <li><strong>Rehearse a two-minute walkthrough.</strong> Explain the requirement, show the model tree, then make one controlled edit and measure its effect. Use the questions above for practice before revealing the sample reasoning.</li>
+ <li><strong>Check the employer view.</strong> Visit your public link while signed out. Confirm the right case studies are visible, check credential status and test your downloadable sheets.</li></ol>
+ <button class="btn" id="careerSummary">Download project and résumé worksheet</button></section>`,"Career paths");
 }
 function careerSummary(){
  const text=["CAD to Career | Project worksheet","Practice record. Verify each statement before sharing.","","Completed practice lessons",...content.lessons.filter(x=>lessonDone(x.id)).map(x=>x.title),"","Projects"];
@@ -265,14 +323,19 @@ function practicePortfolioHtml(){
  return titleBlock("ADDITIONAL PRACTICE","Self-reviewed challenge projects",done.length+" of "+practiceCatalog.length+" complete · These do not count toward certificate eligibility")+
  '<p class="muted">Practice records show your own completed checklists, not independent portfolio approval.</p><div class="grid two">'+started.map(function(p){return practiceCard(p)}).join("")+'</div><div class="actions"><a class="btn" href="#/projects">Explore all '+practiceCatalog.length+' practice projects</a></div>';
 }
-function portfolio(){
+function portfolioOverview(){
+ const jumps=cloudUser()?'<div class="actions"><button class="btn" type="button" data-lesson-jump="portfolioEditor">Publishing and downloads</button><button class="btn" type="button" data-lesson-jump="privateReviews">My review history</button></div>':'';
  const records=verifiedStatus?.projects||[];
  const latest={};records.forEach(function(rec){if(!latest[rec.project_id])latest[rec.project_id]=rec});
  const html='<div class="eyebrow">YOUR ENGINEERING PORTFOLIO</div><h1>Saved project work</h1><p class="muted">Your original CAD files and review records are private. Reviewers assess actual evidence before a project can count toward certification.</p>'+(cloudUser()?'<div class="notice">Signed-in submissions and their review status are stored in your private Supabase account. Your draft notes and practice drawings also sync across devices.</div>':'<div class="notice warning">Sign in to submit, track and retrieve your CAD project evidence from another device. <a href="#/login"><strong>Sign in</strong></a></div>')+titleBlock("ASSESSMENT ROADMAP","Five portfolio projects","Every project must pass independent evidence checks")+'<div class="grid two">'+content.projects.map(function(p){
   const record=latest[p.id],draft=Boolean(state.drafts[p.id]);const status=record?record.status==="approved"?"Approved · "+record.score+"/100":record.status.replaceAll("_"," "):draft?"Notes drafted":"Not submitted";
-  return '<div class="card"><div class="row between"><span class="badge">Project 0'+p.id+'</span><span class="badge '+(record?.status==="approved"?"done":"pending")+'">'+escapeHtml(status)+'</span></div><h3>'+escapeHtml(p.title)+'</h3><p>'+escapeHtml(p.evidence)+'</p>'+(record?'<p class="smalltext muted">Last submitted: '+escapeHtml(new Date(record.submitted_at).toLocaleDateString())+'</p>':'')+'<a href="#/projects/'+p.id+'" class="btn small">View project & evidence</a></div>'
+  return '<div class="card"><div class="row between"><span class="badge">Project 0'+p.id+'</span><span class="badge '+(record?.status==="approved"?"done":"pending")+'">'+escapeHtml(status)+'</span></div><h3>'+escapeHtml(p.title)+'</h3><p>'+escapeHtml(p.evidence)+'</p>'+(record?'<p class="smalltext muted">Last submitted: '+escapeHtml(new Date(record.submitted_at).toLocaleDateString("en-US",{year:"numeric",month:"short",day:"numeric",timeZone:"UTC"}))+'</p>':'')+'<a href="#/projects/'+p.id+'" class="btn small">View project & evidence</a></div>'
  }).join("")+'</div>'+practicePortfolioHtml()+(cloudUser()?'<div class="actions"><button class="btn" type="button" id="refreshVerified">Refresh review status</button></div>':'');
- layout(html+'<section id="portfolioEditor"></section>',"Portfolio");
+ return html.replace('</h1>','</h1>'+jumps);
+}
+function portfolio(){
+ layout('<section id="portfolioOverview">'+portfolioOverview()+'</section><section id="privateReviews" tabindex="-1"></section><section id="portfolioEditor" tabindex="-1"></section>',"Portfolio");
+ if(window.CAD_REVIEWS&&cloudUser())window.CAD_REVIEWS.student(document.getElementById("privateReviews"));
  if(window.CAD_PORTFOLIO)CAD_PORTFOLIO.renderEditor(document.getElementById("portfolioEditor"));
 }
 function certificate(){
@@ -291,17 +354,19 @@ function certificate(){
   ["Confirmed email address",Boolean(cloudUser()?.email_confirmed_at),cloudUser()?.email_confirmed_at?"Verified":"Pending"]
  ];
  let html='<div class="eyebrow">PROVE YOUR SKILLS</div><h1>CAD Foundations certificate</h1><p class="muted">This free platform-issued credential requires real assessed work. It is not a college degree, professional license or accredited qualification.</p>';
+ if(existing?.revoked_at)html+='<p class="notice warning">Credential revoked. This record is no longer valid. Contact the operator for review.</p>';
  if(existing&&!existing.revoked_at){
-   html+='<div class="certificate" id="printableCertificate"><div class="eyebrow">CAD TO CAREER · VERIFIED RECORD</div><h2>CAD Foundations Certificate of Completion</h2><p>This confirms that</p><h1>'+escapeHtml(existing.public_name)+'</h1><p>completed assessed learning and independent design projects under the CAD Foundations program.</p><p><strong>Issued:</strong> '+escapeHtml(new Date(existing.issued_at).toLocaleDateString())+'</p><p><strong>Credential ID:</strong> '+escapeHtml(existing.id)+'</p><p><strong>Verification:</strong> cad-to-career.vercel.app/verify?id='+escapeHtml(existing.id)+'</p></div><div class="actions"><button type="button" class="btn primary" id="printCertificate">Print / Save as PDF</button><a class="btn" href="#/verify/'+encodeURIComponent(existing.id)+'">Verify this credential</a></div>';
- }else{
+   html+='<div class="certificate" id="printableCertificate"><div class="eyebrow">CAD TO CAREER · VERIFIED RECORD</div><h2>CAD Foundations Certificate of Completion</h2><p>This confirms that</p><h1>'+escapeHtml(existing.public_name)+'</h1><p>completed assessed learning and independent design projects under the CAD Foundations program.</p><p><strong>Issued:</strong> '+escapeHtml(new Date(existing.issued_at).toLocaleDateString("en-US",{year:"numeric",month:"short",day:"numeric",timeZone:"UTC"}))+'</p><p><strong>Credential ID:</strong> '+escapeHtml(existing.id)+'</p><p><strong>Verification:</strong> cad-to-career.vercel.app/verify?id='+escapeHtml(existing.id)+'</p></div><div class="actions"><button type="button" class="btn primary" id="printCertificate">Print / Save as PDF</button><a class="btn" href="#/verify/'+encodeURIComponent(existing.id)+'">Verify this credential</a></div>';
+ }else if(!existing){
    html+='<div class="certificate locked"><div class="eyebrow">CERTIFICATE NOT YET ISSUED</div><h2>Earn it through verified design work.</h2><p class="muted">Quizzes must be graded on the server, and advanced projects need an authorized human reviewer.</p><span class="badge pending">Requirements pending</span></div>';
    html+=titleBlock("EVIDENCE CHECKS","Credential eligibility","Only server-confirmed records count toward the certificate");
    html+='<div class="list">'+requirements.map(function(a,i){return '<div class="listitem"><div class="step">'+(a[1]?"✓":i+1)+'</div><div class="listcontent"><strong>'+escapeHtml(a[0])+'</strong><p>'+escapeHtml(a[2])+'</p></div><span class="badge '+(a[1]?"done":"pending")+'">'+(a[1]?"Verified":"Incomplete")+'</span></div>'}).join("")+'</div>';
-   if(cloudUser()){
+   if(cloudUser()&&!existing){
     html+='<section class="panel" data-margin-top="20"><h3>Issue your free credential</h3><p>The server will independently check every requirement before issuing a certificate.</p><form id="certificateRequestForm" class="stack"><label class="field">Name to display on credential<input required name="publicName" minlength="2" maxlength="80" value="'+escapeHtml(state.displayName||"")+'" placeholder="First and last name"/></label><button class="btn primary" type="submit">Check eligibility & issue certificate</button><div id="certificateRequestResult" role="status"></div></form></section>';
    }else html+='<div class="notice warning">Sign in first to see official assessment records and request a credential.</div>';
  }
  html+='<div class="actions"><button type="button" class="btn" id="refreshVerified">Refresh verified results</button></div>';
+ html+='<p class="notice">For a correction, appeal or suspected misuse, email the operator listed on the <a href="/privacy">privacy page</a> with your credential ID. The operator checks the original decision and records a confirmed revocation. Recheck the live link before relying on a printed copy.</p>';
  layout(html,"Certificate");
  const paper=document.getElementById("printableCertificate");
  if(paper&&existing&&window.qrcode){
@@ -316,7 +381,7 @@ function publicVerification(id){
  if(!window.CAD_CLOUD)return;
  CAD_CLOUD.verifyCertificate(id).then(function(result){
   const box=document.getElementById("verifyOutcome");if(!box)return;
-  box.innerHTML=result.valid?'<h3>Valid platform-issued credential</h3><p><strong>Recipient:</strong> '+escapeHtml(result.name)+'</p><p><strong>Program:</strong> '+escapeHtml(result.program)+'</p><p><strong>Issued:</strong> '+escapeHtml(new Date(result.issuedAt).toLocaleDateString())+'</p><p><strong>Credential ID:</strong> '+escapeHtml(result.id)+'</p>':result.revoked?'<div class="notice warning">This credential was revoked and is no longer valid.</div>':'<div class="notice warning">No valid credential found for this ID.</div>';
+  box.innerHTML=result.valid?'<h3>Valid platform-issued credential</h3><p><strong>Recipient:</strong> '+escapeHtml(result.name)+'</p><p><strong>Program:</strong> '+escapeHtml(result.program)+'</p><p><strong>Issued:</strong> '+escapeHtml(new Date(result.issuedAt).toLocaleDateString("en-US",{year:"numeric",month:"short",day:"numeric",timeZone:"UTC"}))+'</p><p><strong>Credential ID:</strong> '+escapeHtml(result.id)+'</p>':result.revoked?'<div class="notice warning">This credential was revoked and is no longer valid.</div>':'<div class="notice warning">No valid credential found for this ID.</div>';
  }).catch(function(){const box=document.getElementById("verifyOutcome");if(box)box.textContent="The verification service is unavailable. Try again later."});
 }
 function settings(){layout('<div class="eyebrow">YOUR WORKSPACE</div><h1>Settings & data</h1>' + accountPanelHtml() + (cloudUser()?'<button type="button" class="btn" id="recoverEdits">Download latest conflict backup</button>':'') + '<div class="notice warning">' + cloudNoticeText() + '</div><div class="grid two" data-margin-top="20"><div class="panel"><h3>Learning profile</h3><label class="field">Display name (practice profile)<input id="displayName" maxlength="80" value="'+escapeHtml(state.displayName||"")+'" placeholder="Your display name"/></label><div class="actions"><button class="btn primary" id="saveName">Save profile</button></div></div><div class="panel"><h3>Back up your progress</h3><p>Export lessons, quiz results, project notes and CAD geometry to a JSON backup.</p><div class="actions"><button class="btn" id="backup">Download backup</button><label class="btn">Restore backup <input id="restore" type="file" accept=".json,application/json" data-hidden/></label></div></div><div class="panel"><h3>Privacy by default</h3><p>When signed in, lesson progress and CAD drawings synchronize to your private Supabase workspace. Project evidence is uploaded only when you submit it; no portfolio is published automatically. A public credential verifier may show limited certificate details after an eligible credential is issued. You remain responsible for files you export or choose to share.</p></div><div class="panel"><h3>Clear guest data</h3><p>Remove this browser’s guest-only progress. It will not delete a signed-in account or its cloud records. Export a backup first.</p><button class="btn warning" id="clearProgress">Clear guest-only records</button></div></div>'+titleBlock("LEARNING TOOLS","Choose the right CAD software","All core course projects have a free software path")+'<div class="tablewrap"><table><thead><tr><th>Tool</th><th>Best use</th><th>Cost</th><th>Device</th></tr></thead><tbody>'+content.software.map(function(s){return '<tr><td><a href="'+s.url+'" target="_blank" rel="noopener noreferrer">'+escapeHtml(s.name)+'</a></td><td>'+escapeHtml(s.role)+'</td><td>'+escapeHtml(s.cost)+'</td><td>'+escapeHtml(s.platform)+'</td></tr>'}).join("")+'</tbody></table></div>',"Settings")}
@@ -375,9 +440,14 @@ function meaningfulWorkspace(value){return Boolean(value.completed.length||Objec
 function setCloudStatus(value){cloudStatus=value;var badge=document.getElementById("cloudBadge"),el=document.getElementById("accountCloudStatus");if(badge)badge.textContent=value;if(el)el.textContent=value}
 function refreshOfficialStatus(){
  if(!cloudUser()){verifiedStatus=null;reviewerRole=null;return Promise.resolve(null)}
+ const owner=cloudUser().id,seq=cloudLoadSequence;
  return CAD_CLOUD.officialStatus().then(function(result){
+   if(seq!==cloudLoadSequence||owner!==cloudUser()?.id)return null;
    verifiedStatus=result.status||null;reviewerRole=result.reviewer||null;
-   if(["/dashboard","/certificate","/portfolio","/reviewer"].includes(page()))render();
+   if(page()==="/portfolio"){
+     const overview=document.getElementById("portfolioOverview");
+     if(overview)overview.innerHTML=portfolioOverview();
+   }else if(["/dashboard","/certificate","/reviewer","/settings"].includes(page()))render();
    return result;
  }).catch(function(e){console.warn("Verified status unavailable:",e.message);return null});
 }
@@ -450,7 +520,7 @@ async function flushCloudSync(){
  if(cloudDirty)return flushCloudSync();
 }
 async function enterCloudAccount(user){
- var sequence=++cloudLoadSequence;
+ var sequence=++cloudLoadSequence;labCamera={};history=[];future=[];verifiedStatus=null;reviewerRole=null;
  clearTimeout(cloudSaveTimer);cloudReady=false;cloudDirty=false;
  if(!user){verifiedStatus=null;reviewerRole=null;activeStorageKey=KEY;try{state=cleanWorkspace(JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(_){state=cleanWorkspace({})}setCloudStatus("Guest • device only");selected=null;render();return}
  activeStorageKey="cad-to-career-account-"+user.id;
@@ -496,25 +566,55 @@ function reviewerDesk(){
  layout('<div class="eyebrow">ASSESSMENT OPERATIONS</div><h1>Project review queue</h1><p class="muted">Inspect native CAD files, exported geometry and dimensional evidence before issuing a score. Reviews are restricted to server-authorized reviewer identities.</p><div class="actions"><button class="btn" id="refreshReviews">Refresh queue</button></div><div id="reviewQueue" class="list"><div class="notice">Loading private submissions…</div></div>',"Reviewer desk");
  loadReviewerQueue();
 }
-async function loadReviewerQueue(){
+let reviewSequence=0;
+async function loadReviewerQueue(offset=0,historyOffset=0){
  const target=document.getElementById("reviewQueue");if(!target)return;
+ const owner=cloudUser()?.id,seq=++reviewSequence;
  try{
-  const data=await CAD_CLOUD.loadReviewQueue(),list=data.pending||[];
-  if(!list.length){target.innerHTML='<div class="notice">No submissions are waiting for review.</div>';return}
-  target.innerHTML=list.map(function(sub){
-   if(sub.clearance!=="cleared")return '<section class="panel"><h3>Project '+Number(sub.project_id)+'</h3><p>'+escapeHtml(sub.id)+' · '+(sub.clearance==="blocked"?"File screening failed. Contact the operator.":"Quarantined pending file screening.")+'</p></section>';
-   const files=(sub.evidence_paths||[]).map(function(path,i){return '<button type="button" class="btn small" data-review-file="'+escapeHtml(path)+'" data-submission-id="'+escapeHtml(sub.id)+'">Open evidence '+(i+1)+' ↗</button>'}).join(" ");
-   return '<section class="panel"><div class="row between"><h3>Project '+Number(sub.project_id)+' · '+escapeHtml(sub.id)+'</h3><span class="badge pending">Needs review</span></div><p class="smalltext muted">Submitted '+escapeHtml(new Date(sub.submitted_at).toLocaleString())+'</p><p>'+escapeHtml(sub.submitted_notes||"")+'</p><div class="actions">'+files+'</div><form class="reviewForm stack" data-id="'+escapeHtml(sub.id)+'" data-margin-top="20"><div class="fields"><label class="field">Score (0–100)<input type="number" name="score" min="0" max="100" required/></label><label class="field">Decision<select name="verdict" required><option value="changes_requested">Request changes</option><option value="approved">Approve</option><option value="rejected">Reject</option></select></label></div><label class="field">Rubric feedback<textarea name="feedback" maxlength="2500" placeholder="Document dimensional findings and requested fixes"></textarea></label><button class="btn primary" type="submit">Submit authenticated review</button><div role="status" class="reviewResult"></div></form></section>';
-  }).join("");
- }catch(error){target.innerHTML='<div class="notice warning">'+escapeHtml(error.message||"Could not load review queue")+'</div>'}
+  const data=await CAD_CLOUD.loadReviewQueue(offset,historyOffset);
+  if(!target.isConnected||owner!==cloudUser()?.id||seq!==reviewSequence)return;
+  window.CAD_REVIEWS.dashboard(target,data,offset,historyOffset,loadReviewerQueue);
+ }catch(error){if(target.isConnected)target.textContent=error.message||"Could not load review queue"}
 }
 
-function render(){var p=page();if(p==="/login"||p==="/register"||p==="/forgot-password"||p==="/reset-password")accountPage(p);else if(p==="/")overview();else if(p==="/courses")courses();else if(p.indexOf("/learn/")===0)lesson(p.split("/")[2]);else if(p==="/lab/2d")lab();else if(p==="/projects")projects();else if(/^\/projects\/[1-5]$/.test(p))project(Number(p.split("/")[2]));else if(/^\/projects\/practice\/[a-z0-9-]+$/.test(p))practiceProject(p.split("/")[3]);else if(p==="/careers")careerPaths();else if(p==="/dashboard")dashboard();else if(p==="/portfolio")portfolio();else if(/^\/portfolio\/[0-9a-f-]{36}$/i.test(p)&&window.CAD_PORTFOLIO){layout('<section id="publicPortfolio"></section>',"Shared portfolio");CAD_PORTFOLIO.renderPublic(document.getElementById("publicPortfolio"),p.split("/")[2])}else if(p==="/reviewer")reviewerDesk();else if(p==="/certificate")certificate();else if(/^\/verify\/[0-9a-f-]{36}$/i.test(p))publicVerification(p.split("/")[2]);else if(p==="/settings")settings();else notfound()}
+function render(){var p=page();if(p!=="/lab/2d")labCamera={};if(p==="/login"||p==="/register"||p==="/forgot-password"||p==="/reset-password")accountPage(p);else if(p==="/")overview();else if(p==="/courses")courses();else if(p.indexOf("/learn/")===0)lesson(p.split("/")[2]);else if(p.startsWith("/workshop/")&&window.CAD_WORKSHOP)window.CAD_WORKSHOP.open(p.split("/")[2],layout,download,exportDxf);else if(p==="/lab/2d")lab();else if(p==="/projects")projects();else if(/^\/projects\/[1-5]$/.test(p))project(Number(p.split("/")[2]));else if(/^\/projects\/practice\/[a-z0-9-]+$/.test(p))practiceProject(p.split("/")[3]);else if(p==="/careers")careerPaths();else if(p==="/dashboard")dashboard();else if(p==="/portfolio")portfolio();else if(/^\/portfolio\/[0-9a-f-]{36}$/i.test(p)&&window.CAD_PORTFOLIO){layout('<section id="publicPortfolio"></section>',"Shared portfolio");CAD_PORTFOLIO.renderPublic(document.getElementById("publicPortfolio"),p.split("/")[2])}else if(p==="/reviewer")reviewerDesk();else if(p==="/certificate")certificate();else if(/^\/verify\/[0-9a-f-]{36}$/i.test(p))publicVerification(p.split("/")[2]);else if(p==="/settings")settings();else notfound()}
 function notify(msg){var n=document.getElementById("flash");if(!n){n=document.createElement("div");n.id="flash";n.setAttribute("role","status");document.body.appendChild(n)}n.textContent=msg;setTimeout(function(){if(n.parentNode)n.remove()},3900)}
-document.addEventListener("submit",function(e){if(e.target.id!=="quizForm")return;e.preventDefault();var id=Number(e.target.getAttribute("data-id")),l=content.lessons.find(function(x){return x.id===id}),correct=0;var fd=new FormData(e.target);l.quiz.forEach(function(q,i){if(fd.get("q"+i)===q.answer)correct++});var score=Math.round(correct/l.quiz.length*100),pass=score>=80;state.quizzes[id]={score:score,passed:pass,date:new Date().toISOString()};if(!pass)state.completed=state.completed.filter(function(n){return n!==id});save();var out=document.getElementById("quizResult");if(out)out.innerHTML='<div class="notice '+(pass?"":"warning")+'" data-margin-top="16"><strong>'+score+'% · '+(pass?"Passed":"Retry required")+'</strong><br>'+l.quiz.map(function(q,i){return 'Question '+(i+1)+': '+(fd.get("q"+i)===q.answer?"Correct":"Incorrect; review lesson content")+'.'}).join("<br>")+'</div>';var button=document.getElementById("completeLesson");if(button)button.disabled=!pass;
-
- if(out&&cloudUser()&&!l.practiceOnly)out.insertAdjacentHTML("beforeend",'<p class="smalltext muted">Local practice saved. Complete the separate official assessment above for server-verified credit.</p>');
-
+document.addEventListener("submit",function(e){
+ if(e.target.id!=="quizForm")return;
+ e.preventDefault();
+ const id=Number(e.target.getAttribute("data-id"));
+ const lesson=content.lessons.find(x=>x.id===id);
+ if(!lesson)return;
+ const answers=new FormData(e.target);
+ const results=lesson.quiz.map((q,i)=>{
+   const choice=answers.get("q"+i);
+   const right=choice===q.answer;
+   const explanation=window.CAD_PRACTICE_WHY?.[q.question]||lesson.guide?.answer||"";
+   return {right,html:'<li class="'+(right?"answer-good":"answer-review")+'"><strong>'+ (right?'Correct':'Review question '+(i+1))+'</strong> · '+escapeHtml(q.question)+
+    (right?'':'<p>You chose “'+escapeHtml(q.options["ABC".indexOf(choice)]||"No answer")+'”.</p>')+
+    '<p><b>'+escapeHtml(q.options["ABC".indexOf(q.answer)])+'</b> — '+escapeHtml(explanation)+'</p></li>'};
+ });
+ const correct=results.filter(r=>r.right).length,score=Math.round(correct/results.length*100);
+ const pass=score>=80;
+ const prior=state.quizzes[id];
+ if(!prior||prior.score<=score){state.quizzes[id]={score,passed:pass,date:new Date().toISOString()};save()}
+ const out=document.getElementById("quizResult"),button=document.getElementById("completeLesson");
+ if(button)button.disabled=!state.quizzes[id].passed;
+ if(!out)return;
+ out.innerHTML='<div class="answer-sheet"><h3>'+correct+' of '+results.length+' correct · '+score+'%</h3><p>'+
+  (pass?'Passed. Try applying this to the practical task.':prior?.passed?'Your previous pass is saved. Review the missed ideas and try again.':'Read the feedback and try the missed questions again.')+
+  '</p><ol>'+results.map(r=>r.html).join("")+'</ol>'+
+  (pass?'':'<div class="actions"><button class="btn primary" type="button" id="retryMissed">Retry missed questions</button><button class="btn" type="button" data-lesson-jump="lesson-example">Revisit example</button></div>')+'</div>';
+ if(cloudUser()&&!lesson.practiceOnly)out.insertAdjacentHTML("beforeend",'<p class="smalltext muted">Practice feedback only. Complete the separate official assessment for server-verified credit.</p>');
+ const retry=document.getElementById("retryMissed");
+ if(retry)retry.onclick=()=>{
+   const missed=results.findIndex(r=>!r.right);
+   results.forEach((r,i)=>{if(!r.right)e.target.querySelectorAll('input[name=q'+i+']').forEach(input=>{input.checked=false})});
+   out.replaceChildren();
+   const first=e.target.querySelector('input[name=q'+missed+']');
+   first.closest('fieldset').scrollIntoView({block:'center'});first.focus({preventScroll:true});
+ };
+ out.tabIndex=-1;out.focus?.({preventScroll:true});out.scrollIntoView?.({block:'nearest'});
 });
 
 var officialQuestionsByLesson={};
@@ -565,7 +665,7 @@ document.addEventListener("click",function(e){
  if(b?.id==="retryOfficialExam")loadOfficialQuestions(Number(b.getAttribute("data-lesson-id")));
 });
 
-document.addEventListener("click",function(e){var el=e.target.closest("button");if(!el)return;var jump=el.getAttribute("data-lesson-jump");if(jump){var section=document.getElementById(jump);if(section){section.scrollIntoView();section.focus({preventScroll:true})}return}var id=el.id;if(el.hasAttribute("data-select-shape")){selected=el.getAttribute("data-select-shape");drawCanvas();editShape();return}if(id==="completeLesson"){var n=Number(el.getAttribute("data-lesson"));if(!state.quizzes[n]||!state.quizzes[n].passed){notify("Pass the quiz first.");return}if(!document.getElementById("exerciseConfirm").checked){notify("Complete and confirm the practical exercise first.");return}if(!lessonDone(n))state.completed.push(n);save();notify("Practice exercise confirmed.");render();if(cloudUser()&&isCoreLesson(n))CAD_CLOUD.confirmOfficialExercise(n).then(function(){refreshOfficialStatus();notify("Exercise confirmation stored in your account.")}).catch(function(error){notify("Online confirmation pending: "+error.message)})}else if(id==="addRect")addShape("rect");else if(id==="addCircle")addShape("circle");else if(id==="applyShape")applyShape();else if(id==="removeShape"){if(!selected)return;record();state.lab=state.lab.filter(function(o){return o.id!==selected});selected=null;state.project1=null;save();lab()}else if(id==="resetLab"){if(confirm("Clear all drawing geometry?")){record();state.lab=[];selected=null;state.project1=null;save();lab()}}else if(id==="undo"){if(history.length){future.push(JSON.stringify(state.lab));state.lab=JSON.parse(history.pop());selected=null;state.project1=null;save();lab()}}else if(id==="redo"){if(future.length){history.push(JSON.stringify(state.lab));state.lab=JSON.parse(future.pop());selected=null;state.project1=null;save();lab()}}else if(id==="validateLab")validation();else if(id==="exportLab")download("cad-to-career-drawing.json",JSON.stringify({format:"cad-to-career-v1",units:"mm",shapes:state.lab},null,2));else if(id==="exportDxf")download("drawing-mm.dxf",exportDxf(state.lab),"application/dxf");else if(id==="exportSvg"){var svg=document.getElementById("drawingSvg");download("cad-to-career-drawing.svg",new XMLSerializer().serializeToString(svg),"image/svg+xml")}else if(id==="saveDraft"){var k=Number(el.getAttribute("data-id"));state.drafts[k]=document.getElementById("draftNotes").value.slice(0,10000);save();notify("Notes saved locally. No submission occurred.")}else if(id==="savePracticeNotes"){var slug=el.getAttribute("data-practice-slug"),entry=ensurePracticeRecord(slug);if(!entry)return;entry.notes=String(document.getElementById("practiceNotes")?.value||"").slice(0,5000);save();notify("Practice notes saved. No certificate credit awarded.")}else if(id==="saveName"){state.displayName=document.getElementById("displayName").value.slice(0,80);save();notify("Local display name updated.")}else if(id==="backup")download("cad-to-career-progress.json",JSON.stringify({format:"cad-progress-v1",exportedAt:new Date().toISOString(),data:state},null,2));else if(id==="clearProgress"){if(confirm("Clear only this browser’s guest practice? This does not affect cloud accounts.")){localStorage.removeItem(KEY);if(!cloudUser()){state=cleanWorkspace({});selected=null;history=[];future=[];render()}notify("Guest-only records cleared. Cloud account data was not deleted.")}}});
+document.addEventListener("click",function(e){var el=e.target.closest("button");if(!el)return;var jump=el.getAttribute("data-lesson-jump");if(jump){var section=document.getElementById(jump);if(section){section.scrollIntoView();section.focus({preventScroll:true})}return}var id=el.id;if(el.hasAttribute("data-select-shape")){selected=el.getAttribute("data-select-shape");drawCanvas();editShape();return}if(id==="completeLesson"){var n=Number(el.getAttribute("data-lesson"));if(!state.quizzes[n]||!state.quizzes[n].passed){notify("Pass the quiz first.");return}if(!document.getElementById("exerciseConfirm").checked){notify("Complete and confirm the practical exercise first.");return}if(!lessonDone(n))state.completed.push(n);save();notify("Practice exercise confirmed.");render();if(cloudUser()&&isCoreLesson(n))CAD_CLOUD.confirmOfficialExercise(n).then(function(){refreshOfficialStatus();notify("Exercise confirmation stored in your account.")}).catch(function(error){notify("Online confirmation pending: "+error.message)})}else if(id==="addRect")addShape("rect");else if(id==="addCircle")addShape("circle");else if(id==="applyShape")applyShape();else if(id==="removeShape"){if(!selected)return;record();state.lab=state.lab.filter(function(o){return o.id!==selected});selected=null;state.project1=null;save();lab()}else if(id==="resetLab"){if(confirm("Clear all drawing geometry?")){record();labCamera={};state.lab=[];selected=null;state.project1=null;save();lab()}}else if(id==="undo"){if(history.length){future.push(JSON.stringify(state.lab));state.lab=JSON.parse(history.pop());selected=null;state.project1=null;save();lab()}}else if(id==="redo"){if(future.length){history.push(JSON.stringify(state.lab));state.lab=JSON.parse(future.pop());selected=null;state.project1=null;save();lab()}}else if(id==="validateLab")validation();else if(id==="exportLab")download("cad-to-career-drawing.json",JSON.stringify({format:"cad-to-career-v1",units:"mm",shapes:state.lab},null,2));else if(id==="exportDxf")download("drawing-mm.dxf",exportDxf(state.lab),"application/dxf");else if(id==="exportSvg"){saveDrawingSvg()}else if(id==="saveDraft"){var k=Number(el.getAttribute("data-id"));state.drafts[k]=document.getElementById("draftNotes").value.slice(0,10000);save();notify("Notes saved locally. No submission occurred.")}else if(id==="savePracticeNotes"){var slug=el.getAttribute("data-practice-slug"),entry=ensurePracticeRecord(slug);if(!entry)return;entry.notes=String(document.getElementById("practiceNotes")?.value||"").slice(0,5000);save();notify("Practice notes saved. No certificate credit awarded.")}else if(id==="saveName"){state.displayName=document.getElementById("displayName").value.slice(0,80);save();notify("Local display name updated.")}else if(id==="backup")download("cad-to-career-progress.json",JSON.stringify({format:"cad-progress-v1",exportedAt:new Date().toISOString(),data:state},null,2));else if(id==="clearProgress"){if(confirm("Clear only this browser’s guest practice? This does not affect cloud accounts.")){localStorage.removeItem(KEY);if(!cloudUser()){state=cleanWorkspace({});selected=null;history=[];future=[];render()}notify("Guest-only records cleared. Cloud account data was not deleted.")}}});
 function readFile(input,cb){var f=input.files&&input.files[0];if(!f)return;if(f.size>2e6){notify("JSON file must be smaller than 2 MB.");return}var reader=new FileReader();reader.onload=function(){try{cb(JSON.parse(reader.result))}catch(e){notify("Invalid or incompatible JSON.")}};reader.readAsText(f)}
 document.addEventListener("change",function(e){
  var input=e.target;if(!input.matches||!input.matches("input[data-practice-check]"))return;
@@ -578,7 +678,7 @@ document.addEventListener("change",function(e){
  var result=document.getElementById("practiceCompletion");
  if(result)result.textContent=practiceComplete(p)?"Self-check complete":entry.checked.length+" of "+p.checks.length+" checks";
 });
-document.addEventListener("change",function(e){if(e.target.id==="importLab")readFile(e.target,function(obj){if(obj.format!=="cad-to-career-v1"||!Array.isArray(obj.shapes)||obj.shapes.length>1000)throw Error("Invalid CAD schema");var shapes=obj.shapes.map(function(s,i){var keys=s.type==="rect"?["x","y","w","h"]:s.type==="circle"?["x","y","d"]:null;if(!keys)throw Error("Unknown type");var r={id:"import-"+i+"-"+Date.now(),type:s.type};keys.forEach(function(k){if(typeof s[k]!=="number"||!Number.isFinite(s[k])||Math.abs(s[k])>10000)throw Error("Invalid number");r[k]=s[k]});if((r.w!==undefined&&r.w<=0)||(r.h!==undefined&&r.h<=0)||(r.d!==undefined&&r.d<=0))throw Error("Invalid size");return r});record();state.lab=shapes;selected=null;state.project1=null;save();lab();notify("CAD geometry imported.")});if(e.target.id==="restore")readFile(e.target,function(obj){if(obj.format!=="cad-progress-v1"||!obj.data||!Array.isArray(obj.data.completed)||!Array.isArray(obj.data.lab))throw Error("Invalid backup");if(!confirm("Replace all current local progress with this backup?"))return;var d=cleanWorkspace(obj.data);state={completed:d.completed,quizzes:d.quizzes,project1:null,drafts:d.drafts,notes:{},portfolio:[],displayName:d.displayName,lab:d.lab,practiceProjects:d.practiceProjects};state.project1=null;save();render();notify("Backup restored. Project validation needs to be rerun.")})});
+document.addEventListener("change",function(e){if(e.target.id==="importLab")readFile(e.target,function(obj){if(obj.format!=="cad-to-career-v1"||!Array.isArray(obj.shapes)||obj.shapes.length>1000)throw Error("Invalid CAD schema");var shapes=obj.shapes.map(function(s,i){var keys=s.type==="rect"?["x","y","w","h"]:s.type==="circle"?["x","y","d"]:null;if(!keys)throw Error("Unknown type");var r={id:"import-"+i+"-"+Date.now(),type:s.type};keys.forEach(function(k){if(typeof s[k]!=="number"||!Number.isFinite(s[k])||Math.abs(s[k])>10000)throw Error("Invalid number");r[k]=s[k]});if((r.w!==undefined&&r.w<=0)||(r.h!==undefined&&r.h<=0)||(r.d!==undefined&&r.d<=0))throw Error("Invalid size");return r});record();labCamera={};state.lab=shapes;selected=null;state.project1=null;save();lab();notify("CAD geometry imported.")});if(e.target.id==="restore")readFile(e.target,function(obj){if(obj.format!=="cad-progress-v1"||!obj.data||!Array.isArray(obj.data.completed)||!Array.isArray(obj.data.lab))throw Error("Invalid backup");if(!confirm("Replace all current local progress with this backup?"))return;var d=cleanWorkspace(obj.data);state={completed:d.completed,quizzes:d.quizzes,project1:null,drafts:d.drafts,notes:{},portfolio:[],displayName:d.displayName,lab:d.lab,practiceProjects:d.practiceProjects};state.project1=null;save();render();notify("Backup restored. Project validation needs to be rerun.")})});
 document.addEventListener("keydown",function(e){if(page()!=="/lab/2d"||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){e.preventDefault();document.getElementById("undo")?.click()}if(e.key==="Delete"||e.key==="Backspace"){e.preventDefault();document.getElementById("removeShape")?.click()}});
 
 document.addEventListener("submit",async function(e){
@@ -597,20 +697,45 @@ document.addEventListener("submit",async function(e){
 document.addEventListener("submit",async function(e){
  if(!e.target?.classList?.contains("reviewForm"))return;
  e.preventDefault();
- const form=e.target,button=form.querySelector('button[type="submit"]'),out=form.querySelector(".reviewResult"),fd=new FormData(form);
+ let form=e.target,button=form.querySelector('button[type="submit"]'),out=form.querySelector(".reviewResult"),fd=new FormData(form);
  button.disabled=true;
  try{
-  const result=await CAD_CLOUD.reviewProject(form.getAttribute("data-id"),String(fd.get("verdict")),Number(fd.get("score")),String(fd.get("feedback")||""));
+  const points=[0,1,2,3].map(i=>Number(fd.get("points"+i))),total=points.reduce((sum,v)=>sum+v,0);
+  const feedback=String(fd.get("feedback")||"").trim();
+  if(/\[[^\]]+\]/.test(feedback))throw Error("Replace every template placeholder with specific feedback.");
+  if(fd.get("verdict")==="approved"&&total<(form.dataset.project==="5"?85:80))throw Error("The rubric total is below the approval threshold.");
+  if(!confirm("Record "+String(fd.get("verdict")).replaceAll("_"," ")+" with "+total+"/100? This decision will be visible to the student."))return;
+  const result=await CAD_CLOUD.reviewProject(form.getAttribute("data-id"),String(fd.get("verdict")),points,feedback);
   if(out)out.innerHTML='<div class="notice">Decision recorded: '+escapeHtml(result.verdict)+' · '+Number(result.score)+'/100</div>';
-  await loadReviewerQueue();
+  delete form.dataset.edited;
+  if(document.querySelector(".reviewForm[data-edited]")){
+   form.querySelectorAll("button,input,textarea,select").forEach(x=>x.disabled=true);
+   button=null;
+  }else await loadReviewerQueue();
  }catch(error){if(out)out.innerHTML='<div class="notice warning">'+escapeHtml(error.message||"Review failed")+'</div>'}
- finally{button.disabled=false}
+ finally{if(button)button.disabled=false}
 });
 document.addEventListener("click",async function(e){
  const button=e.target.closest("button");if(!button)return;
- if(button.id==="refreshVerified"){button.disabled=true;await refreshOfficialStatus();button.disabled=false}
- if(button.id==="refreshReviews"){await loadReviewerQueue()}
- if(button.id==="printCertificate"){window.print()}
+ if(button.id==="refreshVerified"){
+   button.disabled=true;
+   const updated=await refreshOfficialStatus();
+   if(!updated)notify("Could not refresh. Check your connection.");
+   if(page()==="/portfolio"&&window.CAD_REVIEWS)window.CAD_REVIEWS.student(document.getElementById("privateReviews"));
+   button.disabled=false;
+ }
+ if(button.id==="refreshReviews"&&(!document.querySelector(".reviewForm[data-edited]")||confirm("Discard unsaved review edits?"))){await loadReviewerQueue()}
+ if(button.id==="printCertificate"){
+   const owner=cloudUser()?.id,record=verifiedStatus?.certificates?.find(c=>c.program_code==="cad-foundations");
+   button.disabled=true;
+   try{
+     const current=await CAD_CLOUD.verifyCertificate(record.id);
+     if(!button.isConnected||!owner||cloudUser()?.id!==owner)return;
+     if(current?.valid&&current.id===record.id&&current.name===record.public_name&&!current.revoked)window.print();
+     else{notify("Could not verify this version. Refresh your credential.");await refreshOfficialStatus()}
+   }catch(_){notify("Could not verify your credential. Reconnect before printing.")}
+   finally{button.disabled=false}
+ }
  if(button.hasAttribute("data-review-file")){
    const popup=window.open("about:blank","_blank");
    try{
