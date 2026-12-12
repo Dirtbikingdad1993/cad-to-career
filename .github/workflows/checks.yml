@@ -41,3 +41,9 @@ jobs:
 
 
           node --test tests/portfolio.test.mjs tests/launch.cjs tests/social-auth.cjs
+      - name: Exercise phone and desktop workflows
+        run: |
+          python3 -m venv /tmp/cad-browser
+          /tmp/cad-browser/bin/pip install playwright==1.56.0
+          /tmp/cad-browser/bin/playwright install chromium --only-shell
+          /tmp/cad-browser/bin/python tests/browser.py
