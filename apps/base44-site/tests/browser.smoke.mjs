@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 
 const base = process.env.CAD_SITE_URL || 'https://cad-to-career-a71f3b30.base44.app';
-const browser = await chromium.launch({ headless:true, args:['--no-sandbox','--disable-dev-shm-usage'] });
+const browser = await chromium.launch({ executablePath:process.env.CHROMIUM_PATH || undefined, headless:true, args:['--no-sandbox','--disable-dev-shm-usage'] });
 let passed=0;
 const check = async (name, run) => {
   try { await run(); passed++; console.log('PASS',name); }

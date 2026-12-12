@@ -1,7 +1,7 @@
 export const fieldClass =
   'w-full border border-hairline bg-card px-3 py-2.5 font-mono text-[11px] text-ink outline-none transition-colors placeholder:text-muted-foreground/70 focus:border-ink';
 
-export default function Field({ label, hint, children }) {
+export default function Field({ label, hint = null, children }) {
   return (
     <label className="block">
       <span className="mono-label">{label}</span>

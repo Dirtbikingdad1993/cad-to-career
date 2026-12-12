@@ -9,10 +9,11 @@ export default function EvidenceField({ value, onChange }) {
 
   const upload = async (file) => {
     if (!file) return;
+    if (!window.confirm('Upload this file publicly? Anyone with its link can open it. Only continue if you have permission to share it.')) return;
     setUploading(true);
     setNote('');
     try {
-      const { file_url } = await base44.integrations.Core.UploadPublicFile({ file });
+      const { file_url } = await base44.integrations.Core.UploadFile({ file });
       onChange(file_url);
       setNote('Uploaded.');
     } catch {

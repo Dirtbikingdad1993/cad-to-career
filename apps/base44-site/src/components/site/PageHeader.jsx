@@ -1,4 +1,4 @@
-export default function PageHeader({ kicker, title, intro, children }) {
+export default function PageHeader({ kicker, title, intro, children = null }) {
   return (
     <section className="relative overflow-hidden border-b border-hairline">
       <div className="pointer-events-none absolute inset-0 grid-sheet opacity-30" />

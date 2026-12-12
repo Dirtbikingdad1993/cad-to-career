@@ -1,8 +1,11 @@
 import { jsPDF } from 'jspdf';
 import { skills } from '@/content/skills';
 
+/** @type {[number, number, number]} */
 const INK = [20, 24, 29];
+/** @type {[number, number, number]} */
 const GREY = [120, 126, 136];
+/** @type {[number, number, number]} */
 const SIGNAL = [214, 78, 42];
 
 function frame(doc, title, subtitle) {

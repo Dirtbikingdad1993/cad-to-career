@@ -38,7 +38,7 @@ export default function ProjectDetail() {
       meta.name = 'prerender-status-code';
       meta.content = '404';
       document.head.appendChild(meta);
-      return () => document.head.removeChild(meta);
+      return () => { meta.remove(); };
     }
   }, [project]);
 
