@@ -125,6 +125,17 @@ with sync_playwright() as pw:
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+2')
         go('workshop/fits')
         assert page.locator('#practiceHost input').count()>=4
+        page.fill('input[name=prediction]','0.07')
+        page.click('#practiceHost button')
+        assert 'Correct' in page.inner_text('#practiceHost [role=status]')
+        # The public endpoint accepts a simple GET without credentials or custom headers.
+        assert page.evaluate('''async()=>{
+          const real=window.fetch;
+          try{
+            window.fetch=async (url,opt)=>Response.json({simple:!Object.keys(opt.headers).length});
+            return (await CAD_CLOUD.verifyCertificate("test")).simple;
+          }finally{window.fetch=real}
+        }''')
         # Synthetic account data only. All external network requests are blocked.
         page.evaluate("""()=>{
           const id='12345678-1234-4234-9234-123456789012',date='2026-01-01T00:00:00Z';
@@ -143,6 +154,7 @@ with sync_playwright() as pw:
         go('certificate')
         page.click('#refreshVerified')
         page.wait_for_selector('#printableCertificate img')
+        assert 'Jan 1, 2026' in page.inner_text('#printableCertificate')
         assert page.locator('#printableCertificate img').evaluate('img=>img.naturalWidth>0')
         page.emulate_media(media='print')
         assert not page.is_visible('.sidebar') and not page.is_visible('#printCertificate') and page.is_visible('#printableCertificate')
@@ -168,6 +180,24 @@ with sync_playwright() as pw:
         assert 'revoked' in page.inner_text('.content').lower()
         assert not page.locator('#printCertificate,#certificateRequestForm').count()
 
+        page.evaluate('''()=>{
+          CAD_CLOUD.currentUser=()=>null;
+          CAD_CLOUD.portfolioPublic=async()=>({
+            profile:{displayName:'Public alias'},
+            projects:[{id:'example',projectNumber:2,title:'Public spacer',summary:'Example with a bore',tools:'FreeCAD',hasCover:true,
+             verification:{kind:'human',score:91,label:'Approved',date:'2026-01-01T00:00:00Z',scope:'Reviewed example'}}],
+            certificate:null
+          });
+          CAD_CLOUD.portfolioCover=async()=>await (await fetch('/resources/workshop/freecad-pad.jpg')).blob();
+        }''')
+        go('portfolio/12345678-1234-4234-9234-123456789012')
+        assert page.locator('#publicPortfolio h1').inner_text()=='Public alias'
+        with page.expect_download() as file:
+            page.click('[data-pack=all]')
+        public=file.value.path().read_text()
+        assert 'Public spacer' in public and 'data:image/jpeg;base64' in public and 'Jan 1, 2026' in public
+        assert all(private not in public for private in ['Test graduate','Private example','/verify?id=','test@example.invalid'])
+        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+2'),(width,'public profile')
         assert not errors,errors
         print(width,'passed')
         page.close()

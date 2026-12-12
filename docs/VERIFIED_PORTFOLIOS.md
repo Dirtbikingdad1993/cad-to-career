@@ -30,6 +30,12 @@ labelled as such; it is not an assessment or proof of authorship.
 - Disabling the page, unpublishing a case study, or replacing the link stops new
   public access; it cannot recall copies already saved by a visitor.
 
+## Credentials and exports
+
+The `teaching_reviews` migration adds an optional certificate reference. A student must publish the profile and explicitly select the active credential. The verifier can disclose its recipient name even when the profile uses an alias. Publication does not include the student's email. Replacing a credential requires new consent. See [withdrawals and appeals](credential-revocation.md).
+
+The public package contains only the published projects and any linked award. The owner download can include additional checked work and an active credential. Only publicly selected cover images are requested for downloads. Both packages omit private case-study text, feedback, submission paths and account IDs. They are editable snapshots. Rely on live links to check current status. Dates on awards and public sheets use UTC.
+
 ## Deployment and checks
 
 `supabase/migrations/20261113152920_verified_portfolio.sql` adds two
@@ -41,7 +47,7 @@ and ownership for every POST. Never put a service key in frontend code.
 
 Run `npm ci --prefix tests/db --ignore-scripts`, `node tests/smoke.cjs`,
 `node tests/cloud-sync.cjs`, and
-`node --test tests/geometry-feedback.cjs tests/assessment-security.cjs tests/portfolio.test.mjs tests/db/*.test.cjs`. Test account
+`node --test tests/geometry-feedback.cjs tests/workshop.cjs tests/portfolio.test.mjs tests/launch.cjs`. Test account
 creation, review submission, approval, publication, image opt-in, unpublishing,
 link replacement and cross-account isolation in a non-production environment
 before a public release. The automated tests use synthetic data, mocked HTTP

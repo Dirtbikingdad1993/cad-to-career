@@ -16,7 +16,8 @@ function emit(){window.dispatchEvent(new CustomEvent("cad-auth-change",{detail:{
 function errMessage(body,status){return String(body?.msg||body?.error_description||body?.message||body?.error||"Cloud request failed ("+status+").")}
 async function request(path,method,body,authed,options){
   if(!url||!publishable)throw Error("Cloud configuration unavailable.");
-  const headers={"apikey":publishable};
+  // Anonymous certificate GET uses the same simple request as /verify.
+  const headers=path.startsWith("/functions/v1/cad-verify?")&&!authed?{}:{"apikey":publishable};
   if(body!==undefined&&!(body instanceof Blob)&&!(body instanceof File))headers["Content-Type"]="application/json";
   if(authed){let token=await accessToken();headers["Authorization"]="Bearer "+token}
   if(options?.headers)Object.assign(headers,options.headers);

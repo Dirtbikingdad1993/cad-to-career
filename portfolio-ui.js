@@ -5,7 +5,7 @@ const esc = value => String(value == null ? '' : value).replace(/[&<>"']/g, c =>
 let imageUrls = [];
 function clearImages(){ imageUrls.forEach(URL.revokeObjectURL); imageUrls = []; }
 window.addEventListener('hashchange', clearImages);
-function when(value){const d=new Date(value);return Number.isNaN(d.getTime())?'Date unavailable':d.toLocaleDateString();}
+function when(value){const d=new Date(value);return Number.isNaN(d.getTime())?'Date unavailable':d.toLocaleDateString("en-US",{year:"numeric",month:"short",day:"numeric",timeZone:"UTC"});}
 function status(sub){ if(sub.verification?.kind==='geometry'&&!sub.verification.evidence)return 'Earlier check — run again to share'; return sub.verification ? sub.verification.label + ' · ' + sub.verification.score + '/100' :
   ({needs_review:'Needs human review',changes_requested:'Changes requested',rejected:'Not approved',approved:'Approval requires verification'}[sub.status] || 'Not verified'); }
 function shareUrl(id){return location.origin + '/#/portfolio/' + encodeURIComponent(id);}
@@ -84,5 +84,5 @@ function renderPublic(target,id){
   }catch(_){const image=target.querySelector('img[data-cover="'+p.id+'"]');if(image)image.closest('.portfolio-image-wrap').remove();}}));
  }).catch(function(error){if(target.isConnected)target.innerHTML='<div class="notice warning">'+esc(error.status===404?'This portfolio is private, unavailable, or the link has changed.':'The portfolio is temporarily unavailable. Please try again.')+'</div>';});
 }
-window.CAD_PORTFOLIO={renderEditor,renderPublic};
+window.CAD_PORTFOLIO={renderEditor,renderPublic,geometryMarkup};
 })();

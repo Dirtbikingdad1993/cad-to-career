@@ -19,7 +19,7 @@
       document.getElementById("cert-program").textContent = cert.program || "CAD to Career";
       document.getElementById("cert-id").textContent = cert.id || "";
       const date = new Date(cert.issuedAt);
-      document.getElementById("cert-date").textContent = Number.isNaN(date.valueOf()) ? "Not available" : date.toLocaleDateString();
+      document.getElementById("cert-date").textContent = Number.isNaN(date.valueOf()) ? "Not available" : date.toLocaleDateString("en-US",{year:"numeric",month:"short",day:"numeric",timeZone:"UTC"});
     }
   }
   async function verify(id) {
