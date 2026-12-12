@@ -1,0 +1,24 @@
+[Unit]
+Description=Check private CAD evidence
+Wants=network-online.target
+After=network-online.target
+ConditionPathExists=/etc/cad-evidence/worker.env
+
+[Service]
+Type=oneshot
+DynamicUser=true
+ExecStart=/usr/bin/python3 -IB /opt/cad-evidence/scan_evidence.py
+EnvironmentFile=/etc/cad-evidence/worker.env
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+UMask=0077
+TimeoutStartSec=8min
+LimitCORE=0

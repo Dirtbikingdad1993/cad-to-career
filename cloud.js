@@ -178,7 +178,10 @@ async function portfolioCover(id,submissionId){
   return res.blob();
 }
 
-window.CAD_CLOUD={uploadReady:()=>request("/rest/v1/rpc/cad_upload_ready","POST",{},true),acceptOAuthSession,
+window.CAD_CLOUD={
+trainingSummary:()=>request("/rest/v1/rpc/cad_training_summary","POST",{},true),
+trainingConsent:(p_cohort,p_share)=>request("/rest/v1/rpc/cad_training_consent","POST",{p_cohort,p_share},true),
+uploadReady:()=>request("/rest/v1/rpc/cad_upload_ready","POST",{},true),acceptOAuthSession,
   portfolioLoad:()=>portfolioAction("load"),portfolioSaveProfile:values=>portfolioAction("save_profile",values),
   portfolioSaveEntry:values=>portfolioAction("save_entry",values),portfolioDeleteEntry:submissionId=>portfolioAction("delete_entry",{submissionId}),
   portfolioRotateLink:()=>portfolioAction("rotate_link"),portfolioPublic,portfolioCover,

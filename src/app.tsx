@@ -1,3 +1,4 @@
+import {Training} from "./Training";
 import {createRoot} from "react-dom/client";
 import {flushSync} from "react-dom";
 import {Courses,Glossary,type Catalog} from "./Study";
@@ -27,7 +28,7 @@ function Shell(props:Page){
   const glossary=/^\/glossary(\/(1|2|3|4|25))?$/.test(route);
   // The drafting and assessment views own their existing DOM and event handlers.
   // Use a new subtree on every navigation so forms cannot carry across accounts.
-  const body=route==="/courses"?<Courses {...props}/>:glossary?
+  const body=route==="/training"?<Training signedIn={signedIn}/>:route==="/courses"?<Courses {...props}/>:glossary?
     <Glossary lessons={props.lessons} lesson={topic||0}/>:null;
   return <div className="shell">
     <a href="#content-start" className="skip-content" onClick={e=>{e.preventDefault();document.getElementById("content-start")?.focus()}}>Skip to lesson content</a>

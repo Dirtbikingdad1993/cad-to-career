@@ -36,14 +36,16 @@ def clean(data):
 
 def check(row):
     paths=row['evidence_paths']
-    if not 2<=len(paths)<=8:return False
+    if not 2<=len(paths)<=8 or len(set(paths))!=len(paths):return False
     total=0
     for path in paths:
         prefix=row['user_id']+'/'+row['id']+'/'
         if not path.startswith(prefix) or not re.fullmatch(r'[a-fA-F0-9-]{36}-[a-zA-Z0-9._-]{1,100}',path[len(prefix):]):return False
+        if path.rsplit('.',1)[-1].lower() not in ('pdf','blend','jpg','jpeg','png','glb','step','stp','fcstd','stl','json','dxf','obj'):return False
+    for path in paths:
         data=request('/storage/v1/object/authenticated/cad-submissions/'+urllib.parse.quote(path),binary=True)
         total+=len(data)
-        if total>90*1024**2 or not clean(data):return False
+        if not data or len(data)>LIMIT or total>90*1024**2 or not clean(data):return False
         try:
             if not format_matches(path.rsplit('.',1)[-1].lower(),data):return False
         except (ValueError,zipfile.BadZipFile,RecursionError):return False
@@ -52,13 +54,13 @@ def check(row):
 def main():
     now=datetime.datetime.now(datetime.timezone.utc)
     db=Path('/var/lib/clamav')
-    if not shutil.which('clamscan') or not any(now.timestamp()-f.stat().st_mtime<172800 for f in db.glob('daily.c?d')) or not clean(b'CAD scanner health check'):
+    if not shutil.which('clamscan') or not any(0<=now.timestamp()-f.stat().st_mtime<172800 for f in db.glob('daily.c?d')) or not clean(b'CAD scanner health check'):
         raise RuntimeError('Scanner or definitions unavailable')
     request('/rest/v1/scanner_health',{'singleton':True,'seen_at':now.isoformat()})
     rows=request('/rest/v1/project_submissions?select=id,user_id,evidence_paths,evidence_scans(submission_id)&evidence_scans=is.null&status=eq.needs_review&project_id=gt.1&order=submitted_at.asc&limit=10')
     for row in rows:
         passed=check(row)
         request('/rest/v1/evidence_scans',{'submission_id':row['id'],'cleared':passed})
-        print(row['id'],'cleared' if passed else 'blocked')
+        print("Evidence cleared" if passed else "Evidence blocked")
 
 if __name__=='__main__':main()
