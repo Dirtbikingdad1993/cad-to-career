@@ -1,4 +1,4 @@
-export default function RubricTable({ rubric, scores = {}, editable = false, onChange }) {
+export default function RubricTable({ rubric, scores = {}, editable = false, onChange = undefined }) {
   return (
     <div className="border border-hairline">
       <div className="grid grid-cols-[1.4fr_auto] gap-4 border-b border-hairline bg-card px-4 py-2.5">
