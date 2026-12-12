@@ -16,15 +16,16 @@ function emit(){window.dispatchEvent(new CustomEvent("cad-auth-change",{detail:{
 function errMessage(body,status){return String(body?.msg||body?.error_description||body?.message||body?.error||"Cloud request failed ("+status+").")}
 async function request(path,method,body,authed,options){
   if(!url||!publishable)throw Error("Cloud configuration unavailable.");
-  const headers={"apikey":publishable};
+  // Anonymous certificate GET uses the same simple request as /verify.
+  const headers=path.startsWith("/functions/v1/cad-verify?")&&!authed?{}:{"apikey":publishable};
   if(body!==undefined&&!(body instanceof Blob)&&!(body instanceof File))headers["Content-Type"]="application/json";
   if(authed){let token=await accessToken();headers["Authorization"]="Bearer "+token}
   if(options?.headers)Object.assign(headers,options.headers);
-  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),20000);
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),Math.min(45000,Math.max(1000,Number(options?.timeoutMs)||20000)));
   try{
     const res=await fetch(url+path,{method:method||"GET",headers:headers,body:body===undefined?undefined:body instanceof Blob||body instanceof File?body:JSON.stringify(body),signal:controller.signal});
-    const str=await res.text(),parsed=str?(str.startsWith("{")||str.startsWith("[")?JSON.parse(str):str):null;
-    if(!res.ok){const error=new Error(errMessage(parsed,res.status));error.status=res.status;throw error}
+    const str=await res.text(),parsed=str?(str.startsWith("{")||str.startsWith("[")||str==="true"||str==="false"?JSON.parse(str):str):null;
+    if(!res.ok){const error=new Error(errMessage(parsed,res.status));error.status=res.status;error.code=typeof parsed?.code==="string"?parsed.code:"";throw error}
     return parsed;
   }finally{clearTimeout(timeout)}
 }
@@ -82,8 +83,14 @@ async function signIn(email,password){
   if(!user)user=await request("/auth/v1/user","GET",undefined,true);
   recovery=false;emit();return user;
 }
+async function acceptOAuthSession(data){
+  if(!data?.access_token||!data?.refresh_token)throw Error("Session tokens were not returned.");
+  // Validate the new identity before replacing any existing signed-in session.
+  const profile=await request("/auth/v1/user","GET",undefined,false,{headers:{"Authorization":"Bearer "+data.access_token}});
+  acceptToken({...data,user:profile});user=profile;recovery=false;emit();return user;
+}
 async function signUp(email,password){
-  const redirect=encodeURIComponent(location.origin+"/");
+  const redirect=encodeURIComponent("https://cad-to-career.vercel.app/");
   const result=await request("/auth/v1/signup?redirect_to="+redirect,"POST",{email,password},false);
   if(result?.access_token&&result?.refresh_token){acceptToken(result);emit();return {needsVerification:false}}
   return {needsVerification:true};
@@ -93,7 +100,7 @@ async function signOut(){
   user=null;recovery=false;storeSession(null);emit();
 }
 async function sendRecovery(email){
-  return request("/auth/v1/recover?redirect_to="+encodeURIComponent(location.origin+"/"),"POST",{email},false);
+  return request("/auth/v1/recover?redirect_to="+encodeURIComponent("https://cad-to-career.vercel.app/"),"POST",{email},false);
 }
 async function changePassword(password){
   if(password.length<10)throw Error("Choose a password with at least 10 characters.");
@@ -104,11 +111,14 @@ async function loadWorkspace(){
   const rows=await request("/rest/v1/cloud_workspaces?user_id=eq."+encodeURIComponent(user.id)+"&select=user_id,payload,updated_at","GET",undefined,true);
   return Array.isArray(rows)&&rows.length?rows[0]:null;
 }
-async function saveWorkspace(payload){
+async function saveWorkspace(payload, revision=null){
   if(!user)throw Error("Please sign in to sync.");
   if(!payload||typeof payload!=="object"||Array.isArray(payload))throw Error("Invalid workspace.");
-  const rows=await request("/rest/v1/cloud_workspaces?on_conflict=user_id","POST",{user_id:user.id,payload:payload},true,{headers:{"Prefer":"resolution=merge-duplicates,return=representation"}});
-  if(!Array.isArray(rows)||!rows.length)throw Error("Cloud save was not acknowledged.");
+  const path="/rest/v1/cloud_workspaces";
+  const filter="?user_id=eq."+encodeURIComponent(user.id)+"&updated_at=eq."+encodeURIComponent(revision);
+  const rows=await request(revision?path+filter:path,revision?"PATCH":"POST",
+    revision?{payload}:{user_id:user.id,payload},true,{headers:{Prefer:"return=representation"}});
+  if(!Array.isArray(rows)||!rows.length)throw Object.assign(Error("Workspace changed on another device"),{status:409});
   return rows[0];
 }
 async function uploadEvidence(submissionId,file){
@@ -133,9 +143,9 @@ async function listSubmissions(){
   if(!user)return [];
   return request("/rest/v1/project_submissions?select=id,project_id,status,submitted_notes,evidence_paths,score,submitted_at,reviewed_at&order=submitted_at.desc","GET",undefined,true);
 }
-async function getReviewInfo(){
+async function getReviewInfo(offset=0){
   if(!user)return [];
-  return request("/rest/v1/project_reviews?select=submission_id,score,verdict,feedback,reviewed_at","GET",undefined,true);
+  return request("/rest/v1/project_reviews?select=submission_id,score,verdict,feedback,reviewed_at,rubric,project_submissions!inner(project_id,submitted_at)&order=reviewed_at.desc,id.desc&limit=21&offset="+Number(offset),"GET",undefined,true);
 }
 
 async function assess(action,payload){
@@ -143,18 +153,36 @@ async function assess(action,payload){
  const data=await request("/functions/v1/cad-assess","POST",Object.assign({action},payload||{}),true);
  return data;
 }
+async function askTutor(message,context,history){return request("/functions/v1/cad-help","POST",{message,context,history},true,{timeoutMs:40000})}
 async function officialStatus(){return assess("status")}
 async function getOfficialQuestions(lessonId){return assess("quiz_questions",{lessonId})}
 async function gradeOfficialQuiz(lessonId,responses){return assess("quiz_submit",{lessonId,responses})}
 async function confirmOfficialExercise(lessonId){return assess("exercise",{lessonId})}
 async function gradeOfficialGeometry(shapes){return assess("project1",{shapes})}
-async function loadReviewQueue(){return assess("review_queue")}
-async function reviewProject(submissionId,verdict,score,feedback){return assess("review",{submissionId,verdict,score,feedback})}
+async function loadReviewQueue(offset=0,historyOffset=0){return assess("review_queue",{offset,historyOffset})}
+async function reviewProject(submissionId,verdict,points,feedback){return assess("review",{submissionId,verdict,points,feedback})}
 async function issueCertificate(publicName){return assess("issue_certificate",{publicName})}
 async function signedEvidence(submissionId,path){return assess("review_file",{submissionId,path})}
 async function verifyCertificate(id){return request("/functions/v1/cad-verify?id="+encodeURIComponent(id),"GET",undefined,false)}
 
-window.CAD_CLOUD={init,signIn,signUp,signOut,sendRecovery,changePassword,loadWorkspace,saveWorkspace,
+async function portfolioAction(action,values){
+  if(!user)throw Error("Sign in to manage your portfolio.");
+  return request("/functions/v1/cad-portfolio","POST",Object.assign({action},values||{}),true);
+}
+async function portfolioPublic(id){return request("/functions/v1/cad-portfolio?id="+encodeURIComponent(id),"GET",undefined,false)}
+async function portfolioCover(id,submissionId){
+  const res=await fetch(url+"/functions/v1/cad-portfolio?id="+encodeURIComponent(id)+"&cover="+encodeURIComponent(submissionId),{headers:{apikey:publishable}});
+  if(!res.ok)throw Error("Image unavailable.");
+  const type=(res.headers.get("Content-Type")||"").split(";")[0];
+  if(type!=="image/png"&&type!=="image/jpeg")throw Error("Invalid image.");
+  return res.blob();
+}
+
+window.CAD_CLOUD={uploadReady:()=>request("/rest/v1/rpc/cad_upload_ready","POST",{},true),acceptOAuthSession,
+  portfolioLoad:()=>portfolioAction("load"),portfolioSaveProfile:values=>portfolioAction("save_profile",values),
+  portfolioSaveEntry:values=>portfolioAction("save_entry",values),portfolioDeleteEntry:submissionId=>portfolioAction("delete_entry",{submissionId}),
+  portfolioRotateLink:()=>portfolioAction("rotate_link"),portfolioPublic,portfolioCover,
+init,signIn,signUp,signOut,sendRecovery,changePassword,loadWorkspace,saveWorkspace,askTutor,
   uploadEvidence,createSubmission,listSubmissions,getReviewInfo,assess,officialStatus,getOfficialQuestions,gradeOfficialQuiz,confirmOfficialExercise,gradeOfficialGeometry,loadReviewQueue,reviewProject,issueCertificate,verifyCertificate,signedEvidence,
   currentUser:()=>user,isRecovering:()=>recovery,configured:()=>Boolean(url&&publishable)};
 })();

@@ -9,7 +9,7 @@ Draw one 120 × 70 mm rectangle anchored at (0,0), and four holes of diameter 8 
 
 ## Required evidence
 
-Use the built-in CAD lab to save and validate your geometry. Rectangle tolerance ±0.25 mm; diameter tolerance ±0.15 mm. A passing score is 80/100 with all critical geometry correct.
+Use the built-in CAD lab to save and validate your geometry. Rectangle tolerance ±0.25 mm; diameter tolerance ±0.15 mm. All five geometry checks must pass (100/100).
 
 ## Skills demonstrated
 
