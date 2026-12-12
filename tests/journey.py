@@ -7,6 +7,7 @@ from uuid import uuid4
 
 def check_journey(browser, origin):
     people, sessions, work, exercises = {}, {}, {}, {}
+    memories, questions = {}, {}
     errors = []
 
     def handle(route):
@@ -33,6 +34,22 @@ def check_journey(browser, origin):
         if path == '/auth/v1/logout':
             sessions.pop(auth)
             return respond({})
+        if path == '/rest/v1/cad_tutor_memory':
+            if req.method=='POST':
+                assert uid not in memories and data['user_id']==uid
+                memories[uid]=dict(version=str(uuid4()),profile=data['profile'])
+            else:
+                assert 'user_id=eq.'+uid in req.url
+                if req.method in ('PATCH','DELETE'):
+                    if 'version=eq.'+memories[uid]['version'] not in req.url:
+                        return respond([])
+                    if req.method=='DELETE':
+                        return respond([memories.pop(uid)])
+                    memories[uid]=data
+            return respond([memories[uid]] if uid in memories else [])
+        if path == '/functions/v1/cad-help':
+            questions.setdefault(uid,[]).append(data)
+            return respond({'source':'model','answer':'Example answer for '+data['context']['nickname']})
         if path == '/rest/v1/cloud_workspaces':
             if req.method in ('GET', 'PATCH') and 'user_id=eq.'+uid not in req.url:
                 errors.append('wrong workspace filter')
@@ -84,6 +101,44 @@ def check_journey(browser, origin):
         page.route('**/*',lambda r: handle(r) if r.request.url.startswith('https:') else r.continue_())
         for idx in ([0,1] if width==360 else [1,0]):
             uid = login(page, f'learner{idx}@example.invalid', width==360)
+            page.get_by_role('button',name='AI Tutor',exact=True).click()
+            nickname='Fixture'+str(idx)
+            note='I design project '+str(idx)
+            if width==360:
+                assert 'Fixture' not in page.inner_text('dialog')
+                page.click('dialog nav button:nth-child(2)')
+                page.get_by_label('Call me').fill(nickname)
+                page.click('button:has-text("Save names"):enabled')
+                page.wait_for_selector('text=Names saved.')
+                page.get_by_label('Remember our chats').click()
+                page.wait_for_selector('text=Chat history on.')
+                assert page.get_by_label('Remember our chats').is_checked()
+                page.click('dialog nav button:first-child')
+                page.fill('#cad-help-input','Remember that '+note)
+                page.click('dialog button[type=submit]')
+                page.wait_for_selector('text=Saved in Memory.')
+                assert uid not in questions
+                page.fill('#cad-help-input','What is an extrusion?')
+                page.click('dialog button[type=submit]')
+                page.wait_for_selector('.tutor-bubble.model')
+                page.wait_for_selector('dialog button[type=submit]:disabled')
+                page.wait_for_selector('.pin:enabled')
+                ctx=questions[uid][0]['context']
+                assert ctx['nickname']==nickname and ctx['notes']==[note]
+                assert 'Live AI tutor' in page.inner_text('.tutor-bubble.model')
+                assert len(memories[uid]['profile']['chat'])==2
+                assert nickname not in page.evaluate('JSON.stringify(localStorage)')
+            else:
+                page.wait_for_selector('.tutor-bubble.model')
+                assert 'Example answer for '+nickname in page.inner_text('.tutor-bubble.model')
+                assert note in page.inner_text('.tutor-intro')
+                assert 'Fixture'+str(1-idx) not in page.inner_text('dialog')
+                page.click('dialog nav button:nth-child(2)')
+                page.click('button:has-text("Reset all"):enabled')
+                page.click('button:has-text("Erase everything")')
+                page.wait_for_selector('text=All tutor data erased.')
+                assert uid not in memories
+            page.click('[aria-label="Close AI tutor"]')
             if width==360:
                 page.goto(origin+'/#/courses')
                 assert page.locator('progress').get_attribute('value')=='0'
@@ -133,6 +188,7 @@ def check_journey(browser, origin):
             assert ('100/100' if idx==0 else '80/100') in result,result[:95]
 
             logout(page)
+            assert nickname not in page.locator('dialog').text_content()
             payload = work[uid]['payload']
             assert sorted(payload['completed'])==[1,2,3,4]
             assert exercises[uid]==[1,2,3,4]

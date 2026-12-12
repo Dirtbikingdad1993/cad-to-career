@@ -1,11 +1,12 @@
 import {useCallback, useEffect, useRef, useState} from "react";
+import type {TutorClient} from "./tutorMemory";
 
 type Totals = {learners:number, quizPasses:number, geometry:number, reviewed:number};
 type Seat = {
   id:string, organization:string, label:string, role:"instructor"|"learner",
   starts:string, ends:string, sharing:boolean, totals:Totals|null
 };
-type Client = {
+type Client = TutorClient & {
   trainingSummary:()=>Promise<Seat[]>,
   trainingConsent:(id:string, share:boolean)=>Promise<boolean>,
   currentUser:()=>{id:string}|null

@@ -1,43 +1,20 @@
-# CAD to Career — in-app learning assistant
+# AI Tutor
 
-## Verification update — November 19, 2026
+The gold AI Tutor button is in the mobile navigation bar and at the bottom right of the desktop app. The home page and every lesson also offer a named invitation. A learner can change both names in **AI Tutor → Memory**. The suggested name is consistent for a given account or guest browser. Guest names and notes stay separate from accounts.
 
-- **Guest/local guide:** Passed. The user received a CAD answer from the app, and a controlled test confirmed deterministic page navigation without any model request.
-- **Independent live-AI check:** Not yet passed. Supabase function logs recorded `POST /functions/v1/cad-help → HTTP 503`, with zero rows in the per-user AI quota table. This request did **not** establish a successful OpenAI response.
-- **Corrective implementation:** Each message now identifies its source as `Live AI tutor`, `Course guide · local`, or `AI status`. Navigation-only questions use the local guide without spending model requests. Recoverable configuration and provider failures display specific error messages and are retried after a short backoff.
-- **Backend diagnostics:** `cad-help` Edge Function version 2 is ACTIVE with JWT verification on; safe error codes distinguish missing server API configuration, auth/quota failures and upstream credential/usage failures. The key value is never logged or returned.
-- **Verification next:** Refresh the deployed site, sign into a verified account, ask an open-ended CAD explanation, and confirm the reply label is `Live AI tutor`. A successful call should increment the account's per-day quota. If an `AI status` message appears, inspect its description and the Edge Functions → Secrets settings, without exposing any credential.
+## Learning and privacy
 
+- **Explain this lesson**, **Worked example**, **Common mistake** and **Quiz me** use public course content. The quiz provides immediate feedback without submitting an assessment or awarding credit. The lab has drawing-specific tips. Navigation, examples and quizzes work without a model request.
+- Learners can say “Remember that I use LibreCAD”, select **Remember this** on their own message and confirm, or write a note in Memory. They can review, edit and forget individual notes. There are up to 24 notes of 280 characters each.
+- Chat history defaults to off. **Remember our chats** saves the latest 80 messages, including the current conversation. Turning it off clears the conversation. **Clear chat** leaves the preference and notes in place. A forgotten note may still appear in the original conversation until that conversation is cleared. **Reset all** asks for confirmation before deleting the profile and conversation.
+- Guest preferences are accessible to others using guest mode in the same browser. Signed-in memory is stored in public.cad_tutor_memory with account-bound row policies. The account ID keys the React tutor and the database row. Changing accounts discards the old in-memory dialog and pending results. Updates and deletes require the previous version to avoid overwriting changes made on another device. If a save fails, reload memory and check the latest state before editing again.
+- Live questions can send the question, limited public course context, the two chosen names, up to four learning notes and up to four recent messages to OpenAI. This applies to the current conversation even with saved chat history off. These details are untrusted input. The function requests store=false. It has no tools to perform grading, access private evidence or change student data. The app excludes tutor data from practice exports, analytics and portfolio publishing. See the public privacy notice for retention and deletion.
 
-## Implemented
-- Responsive Help button on every route for desktop and mobile Android PWA.
-- Guest and offline users: no-cost deterministic navigation help and keyword lookup across 53 lessons, 5 assessed projects and 12 extra self-reviewed projects.
-- Signed-in learners: optional, real model-generated answers via Supabase Edge Function cad-help (verify_jwt=true). The OpenAI API key is **server-only**, never placed in app.js, cloud-config.js, GitHub or Vercel public environment variables.
-- Replies include relevant safe in-app navigation links; basic keyboard support and screen-reader labels.
-- No persistent chat transcript in app storage. At most four short recent chat messages and limited *public* lesson text are forwarded with each model request.
-- Each verified account is restricted by an atomic database quota to 4 requests/minute, 20/day (UTC). SQL lives in scripts/cad-help-rate-limits.sql and is applied to the existing Supabase project. Browser roles cannot execute the quota function.
+## Deployment and verification
 
-## Enable live AI answers — owner action required
-The Edge Function is deployed, but model-generated answers require an owner-managed OpenAI API credential.
-1. Create an API key in your own OpenAI developer account at https://platform.openai.com/api-keys. Set an appropriate project spend limit/alerts. API usage is separately billed; a ChatGPT subscription does **not** grant API usage.
-2. In Supabase project kcerxxauczxydmexcdly, open Edge Functions → Secrets. Set **OPENAI_API_KEY** to your key, entered in the private Dashboard only.
-3. Optional: set **OPENAI_MODEL** to an available inexpensive text-capable Responses API model. Source default is gpt-4.1-mini.
-4. Sign into CAD to Career with a verified account. Open Help, ask "What is a fully constrained sketch?" and confirm an AI explanation is returned (not just the local course guide).
-5. On an incognito/guest browser, open Help and confirm navigation guidance works without a login or model key. Check mobile display and offline guidance.
-6. Verify quotas, provider budget/usage and function logs. Treat an HTTP 503 as "AI not configured" and 429 as "question quota reached".
-
-**Do not put API keys into this chat, public repositories, browser JavaScript or customer-visible settings.** Do not disable JWT verification or server quotas to make guest AI requests work. Live AI currently requires a verified student login; visitors can still use the in-app lesson/navigation guide. General public enrollment also needs transactional SMTP configuration.
-
-## Operational details
-- Frontend: /assistant.js, /styles.css, /index.html, /cloud.js
-- Endpoint: POST /functions/v1/cad-help (verified Supabase JWT, JSON {message,context,history})
-- Edge source: supabase/functions/cad-help/index.ts (not copied into public static deployment)
-- SQL: scripts/cad-help-rate-limits.sql (private quota table, function executable only by service_role)
-- Models use the OpenAI Responses API with store:false and capped max output tokens. This is not a promise of zero provider-side security logging.
-- The assistant never changes records, approves projects or issues certificates. It must not be represented as an instructor, safety certification or human reviewer.
-- If the AI provider is unavailable, navigation and lesson lookup continue offline.
-
-## Future improvements
-- Optionally allow guest model responses after an owner-approved abuse-protection scheme (CAPTCHA plus durable anonymous quotas) and billing review.
-- Add broader retrieval over curriculum material while excluding private assessment answer banks.
-- Add an opt-in feedback/rating mechanism and monitoring without collecting student secrets or private design files.
+1. Apply supabase/migrations/20261212054500_tutor_memory.sql before publishing the client. The migration references auth.users with cascade deletion. Tests in tests/db/tutor-rollback.sql use two temporary identities and roll back. Use tests/db/tutor.test.cjs to run locally.
+2. Deploy supabase/functions/cad-help/index.ts with JWT verification enabled. The OpenAI credential belongs only in the Supabase Edge Function secret OPENAI_API_KEY. Never send a key to students, log credentials or commit a credential. The optional OPENAI_MODEL selects the model. Confirm the account budget and usage alerts separately.
+3. Ensure scripts/cad-help-rate-limits.sql is installed. Verified accounts are limited to four model questions per minute and twenty per UTC day. The provider is contacted only after origin, session and quota checks. Local guidance remains available when live AI is unavailable.
+4. Run npm run build, npm test, the database tests and tests/browser.py. The test suite uses isolated responses for the model and simulated devices. It covers opt-in, note editing, conversation deletion, identity separation and restoration, mobile tap targets and keyboard close.
+5. On production, use a verified learner account. Save a harmless preference for metric dimensions, then ask “How would I constrain a rectangular sketch in my preferred units?” Confirm a response labeled **Live AI tutor** and check the example. A local answer or a successful deployment alone does not verify the provider. Review only status codes if troubleshooting. Check the server secret for ai_key_missing and the provider account for credential or quota errors. Remove the test note and clear the test conversation.
+6. On a shared Android device, sign out and check that the previous profile is gone. Verify keyboard resizing, closing, navigation and offline practice in Chrome and the installed app. Confirm any student data export or deletion through the procedure in docs/launch-operations.md.

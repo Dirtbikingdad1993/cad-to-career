@@ -42,7 +42,7 @@ jobs:
           python3 -B tests/scanner.py
           systemd-analyze verify ops/cad-evidence.service ops/cad-evidence.timer
           npm ci --prefix tests/db --ignore-scripts --no-fund --no-audit
-          node --test tests/assessment-security.cjs tests/db/*.test.cjs
+          node --test tests/assessment-security.cjs tests/tutor.cjs tests/db/*.test.cjs
           node --test tests/portfolio.test.mjs tests/launch.cjs tests/social-auth.cjs
       - name: Exercise phone and desktop workflows
         run: |

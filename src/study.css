@@ -11,3 +11,175 @@
 .lesson-terms{display:inline-block;padding:.7rem 0}
 footer.content.footer{margin-top:1rem;padding-top:1rem}
 @media print{body:has(#printableCertificate) footer.footer{display:none!important}}
+
+/* Page directory and touch navigation */
+.site-directory :where(h2,.link-no,svg){display:none}
+.site-directory ol{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:6px 18px}
+.site-directory a{display:inline-flex;color:#bdd4d4;font-weight:600;font-size:.875rem;padding:8px 0;text-decoration:underline;text-underline-offset:3px}
+.site-directory a:hover{color:#bcf7cb}
+.tutor-mark{height:36px;width:36px;flex-shrink:0}
+.tutor-invite,#cad-help-launcher,.mobile-tutor-btn{
+  appearance:none;display:flex;align-items:center;justify-content:center;gap:10px;
+  background:#ffd785;border:1px solid #ffe4ac;color:#26251c;font-weight:800;border-radius:12px
+}
+#cad-help-launcher{position:fixed;bottom:20px;right:19px;padding:11px 18px;box-shadow:0 5px 22px #0005;z-index:40}
+#cad-help-launcher:hover,.mobile-tutor-btn:hover{background:#ffe7ae}
+#cad-help-launcher .tutor-mark{width:28px;height:28px}
+.tutor-invite{width:100%;max-width:32rem;margin:18px 0 0;text-align:left;background:#243337;border-color:#866f45;color:#ffdf9c;padding:13px 14px;gap:13px}
+.tutor-invite span:first-of-type{flex:1;min-width:0;overflow-wrap:anywhere}
+.tutor-invite strong,.tutor-invite small{display:block}
+.tutor-invite strong{font-size:1rem;line-height:1.35}
+.tutor-invite small{font-weight:500;color:#e0e8e6;font-size:.83rem;margin-top:3px;line-height:1.4}
+.tutor-invite span:last-child{font-size:1.4rem}
+.tutor-invite:hover,.tutor-invite:active{background:#334449;border-color:#ffd785}
+@media (max-width:720px),(pointer:coarse) and (max-height:540px) and (max-width:960px){
+  html{scroll-padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+  .sidebar,#cad-help-launcher{display:none}
+  .mobilebar{
+    position:fixed;z-index:35;bottom:0;left:0;right:0;height:auto;display:grid;
+    grid-template-columns:repeat(5,minmax(0,1fr)) minmax(0,1.15fr);gap:clamp(3px,1vw,8px);
+    padding:7px max(6px,env(safe-area-inset-right)) calc(7px + env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));
+    background:#101d23;border-top:1px solid #405961;box-shadow:0 -5px 18px #07131855;align-items:stretch
+  }
+  .mobilebar a,.mobile-tutor-btn{
+    display:flex;flex-direction:column;gap:5px;align-items:center;justify-content:center;
+    min-height:58px;width:100%;padding:6px 0;line-height:1.16;font-weight:700;
+    font-size:clamp(.625rem,2.97vw,.81rem);letter-spacing:-.015em;text-align:center;overflow-wrap:anywhere;
+    border-radius:9px;touch-action:manipulation
+  }
+  .mobilebar a{color:#e4eeee;border:1px solid #476069;background:#203139;text-decoration:none}
+  .mobilebar a.active{background:#ace1c1;color:#0c3028;border-color:#b6eeca;font-weight:800}
+  .mobilebar a:active,.mobile-tutor-btn:active{filter:brightness(.8)}
+  .mobilebar :is(a,button):focus-visible{outline-offset:-3px;outline-color:#fff}
+  .mobilebar svg{width:22px;height:22px}
+  .mobilebar .tutor-mark{height:24px;width:24px}
+  .mobile-tutor-btn{height:100%;gap:3px;font-weight:800}
+  .main #content-start{padding-bottom:22px}
+  footer.content.footer{padding:21px 17px calc(104px + env(safe-area-inset-bottom));border-color:#40565d}
+  .site-directory h2{display:block;margin:0 0 15px;font-size:1.3rem;letter-spacing:-.02em;color:#f1f6ef}
+  .site-directory ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:8px 12px}
+  .site-directory a,.workbook .bench-row,.tool-index li{
+    border-radius:10px;border:1px solid #476069;background:#1d3038;color:#f1f7f7;
+    font-size:1rem;font-weight:650;line-height:1.3;min-height:54px;padding:10px 13px;
+    display:grid;text-decoration:none;align-items:center;gap:12px;overflow-wrap:anywhere
+  }
+  .site-directory a{grid-template-columns:auto minmax(0,1fr) auto;height:100%}
+  .site-directory .link-no{display:grid;place-items:center;border-radius:7px;background:#29493f;border:1px solid #497360;
+    color:#bcf5cd;font:700 .82rem ui-monospace,monospace;width:31px;height:30px}
+  .site-directory svg{display:block;color:#b3eac8}
+  .workbook .bench-row,.tool-index li{position:relative;margin-top:9px;grid-template-columns:minmax(0,1fr) 20px;gap:4px 9px;padding-block:13px}
+  .workbook .bench-row>*,.tool-index li>*{grid-column:1}
+  .tool-index a{color:#b9eeca;text-decoration:none}
+  .tool-index a::after{content:"";position:absolute;inset:0}
+  .workbook .bench-row::after,.tool-index li::after{
+    grid-column:2;grid-row:1/4;content:"";width:10px;height:10px;border:solid #b3eac8;
+    border-width:2px 2px 0 0;transform:rotate(45deg);pointer-events:none
+  }
+  .tool-index li::after{grid-row:1/3;transform:none;background:linear-gradient(135deg,transparent 41%,#b3eac8 42% 57%,transparent 58%);align-self:center}
+  .workbook .bench-row small{color:#b9eeca}
+  .tool-index span,.workbook .bench-row span{font-weight:400;font-size:.88rem;color:#c5d4d5}
+  .site-directory a:is(:hover,:active),.workbook .bench-row:is(:hover,:active),.tool-index li:is(:hover,:active,:focus-within){background:#294941;border-color:#a3dcb9}
+  #flash{bottom:calc(83px + env(safe-area-inset-bottom));max-width:calc(100vw - 32px)}
+}
+@media (max-width:350px){
+  .mobilebar{gap:2px;padding-inline:4px}
+  .mobilebar a,.mobile-tutor-btn{letter-spacing:-.035em}
+  .tutor-invite{padding-inline:10px;gap:9px}
+}
+@media (prefers-reduced-motion:no-preference){
+  .mobile-tutor-btn .tutor-mark,.tutor-invite .tutor-mark{transition:transform .2s}
+  :is(.mobile-tutor-btn,.tutor-invite):is(:focus-visible,:hover) .tutor-mark{transform:rotate(-9deg)}
+}
+@media print{#cad-help-launcher,.mobilebar,.tutor-invite,#cad-help-panel{display:none!important}}
+
+
+/* The modal keeps the composer visible when Android resizes the viewport for the keyboard. */
+body:has(.cad-help-panel[open]){overflow:hidden}
+dialog.cad-help-panel{
+  color-scheme:dark;background:#111d22;color:#ecf5f3;
+  border:1px solid #48616a;border-radius:20px;box-shadow:0 12px 60px #0006;
+  padding:0;margin:auto 20px 18px auto;overflow:hidden;overflow-wrap:anywhere;
+  width:min(446px,calc(100vw - 36px));max-width:none;max-height:none;
+  height:min(708px,calc(100vh - 42px));height:min(708px,calc(100dvh - 42px));
+  font-size:.95rem;line-height:1.45
+}
+.cad-help-panel::backdrop{background:#061114ab}
+.tutor-inner{display:flex;flex-direction:column;height:100%;min-height:0}
+.tutor-inner>header{display:flex;align-items:center;gap:12px;background:#243337;padding:16px}
+.tutor-inner>header .tutor-mark{color:#ffd785;width:42px;height:42px}
+.tutor-inner>header>div{flex:1;min-width:0}
+#cad-help-heading{font-size:1.16rem;line-height:1.25;color:#ffdf9c;display:block}
+.tutor-inner small{display:block;color:#bed0d2;font-size:.81rem;line-height:1.4;margin:3px 0 0}
+.tutor-inner button{
+  display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;border:1px solid #516970;
+  color:#deefeb;background:#20343b;border-radius:9px;font-weight:650;font-size:.91rem;line-height:1.3;
+  padding:8px 12px;touch-action:manipulation
+}
+.tutor-inner>header button{font-size:1.65rem;font-weight:400;line-height:1;padding:0}
+.tutor-inner>nav{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:5px;padding:8px 14px;border-bottom:1px solid #394e55}
+.tutor-inner>nav button{padding-inline:4px}
+.tutor-inner button.solid,.tutor-inner button[aria-pressed=true]{color:#0b3225;background:#ace1c1;border-color:#bcf5cd;font-weight:750}
+.tutor-inner button.danger{border-color:#fba79f;color:#ffc8be;background:#3d2627}
+.tutor-inner button:enabled:is(:active,:hover){filter:brightness(1.18)}
+.tutor-inner a{color:#b3ecc9;font-weight:650;text-decoration:underline;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:44px}
+.tutor-inner p{margin:5px 0;line-height:1.5;color:#d2e1e2;font-size:.94rem}
+.tutor-inner h3{margin:0 0 7px;letter-spacing:-.01em;font-size:1.12rem;line-height:1.32;font-weight:700}
+.tutor-inner .tutor-warning,.tutor-notice{color:#ffdfa3;background:#3b3124;padding:7px 14px;font-size:.87rem}
+.tutor-notice{background:#233d34;color:#beefcf}
+#cad-help-log{overflow:auto;overscroll-behavior:contain;flex:1;min-height:0;padding:16px;scroll-padding:14px}
+#cad-help-log:focus-visible{outline-offset:-4px}
+.tutor-intro{margin:3px 0 12px}
+.tutor-intro h3{font-size:1.35rem}
+.tutor-intro .tutor-recall{border-left:3px solid #ffd785;padding:5px 12px;color:#ffdfa3;font-size:.91rem}
+.tutor-note,.tutor-bubble,.tutor-quiz{background:#1e3037;border-radius:4px 14px 14px;padding:12px 14px;margin:12px 0 0}
+.tutor-bubble{margin-right:18px}
+.tutor-bubble.user{margin-left:24px;margin-right:0;background:#25463e;border-radius:14px 4px 14px 14px}
+.tutor-bubble p{white-space:pre-wrap;color:#f3f6f5}
+.tutor-bubble small,.tutor-quiz small{font-weight:700;color:#b7eecd;margin:0 0 6px}
+.tutor-bubble.model small,.tutor-quiz small{color:#ffd785}
+.tutor-bubble button.pin{font-size:.8rem;padding:0;background:none;border:0;color:#c1f5d3;text-decoration:underline;text-underline-offset:3px}
+.tutor-quiz>button{width:100%;margin-top:7px;justify-content:start;text-align:left;background:#132328}
+.tutor-quiz [role=status]{margin-top:14px}
+.tutor-settings form{display:grid;gap:12px;margin-top:12px}
+.tutor-settings label{display:block;font-weight:650}
+.tutor-settings label span{color:#bdcaca;font-weight:400}
+.tutor-inner :is(input:not([type=checkbox]),textarea){
+  color:#eff5f3;background:#0c171d;border:1px solid #55737a;border-radius:9px;
+  font-size:1rem;width:100%;min-width:0;min-height:46px;line-height:1.4;font-weight:400;padding:10px 12px
+}
+.tutor-inner :is(input,textarea)::placeholder{color:#a9bfc2}
+.tutor-settings :is(input,textarea){display:block;margin-top:5px}
+.tutor-settings hr{border:0;border-top:1px solid #3d555d;margin:22px 0}
+.tutor-settings label.tutor-choice{display:flex;align-items:center;gap:10px;min-height:48px;cursor:pointer;margin:8px 0}
+.tutor-choice input{width:22px;height:22px;accent-color:#ace1c1;margin:0}
+.tutor-line{display:flex;gap:7px;flex-wrap:wrap}
+.tutor-line button{flex:auto}
+.tutor-settings>.tutor-line{margin:0 0 15px}
+.tutor-settings p[role=alert]{color:#ffbcaf}
+.tutor-compose{border-top:1px solid #3e545a;padding:10px 13px 13px}
+.tutor-compose .tutor-line{flex-wrap:nowrap;gap:5px}
+.tutor-compose .tutor-line button{font-size:.8rem;padding:5px 6px;color:#bff0d4}
+.tutor-compose form{display:flex;gap:7px;margin:9px 0}
+.tutor-compose form button{flex:none;white-space:nowrap}
+.tutor-start{padding:14px;background:#1e3037;border-radius:12px;margin:14px 0 6px}
+.tutor-start small{color:#ffd785;font-weight:700}
+.tutor-start h3{margin:5px 0 12px}
+.tutor-start button{padding-inline:8px;font-size:.86rem}
+.tutor-compose small{font-size:.77rem}
+.tutor-sr{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden;white-space:nowrap}
+@media (max-width:720px),(pointer:coarse) and (max-height:540px) and (max-width:960px){
+  dialog.cad-help-panel{width:min(100%,540px);margin:auto auto 0;height:94vh;height:min(94dvh,800px);border-radius:18px 18px 0 0;padding-bottom:env(safe-area-inset-bottom)}
+  .tutor-inner>header{padding:12px;gap:9px}
+  .tutor-inner>nav{padding:8px 10px}
+  .tutor-compose{padding:9px 10px 11px}
+  .tutor-compose .tutor-line button{padding-inline:4px}
+}
+@media (max-height:540px){
+  dialog.cad-help-panel{height:100vh;height:100dvh;margin-block:0;border-radius:0;overflow:auto}
+  .tutor-inner{min-height:310px}
+  .tutor-inner>header{padding:4px 10px}
+  .tutor-inner>header .tutor-mark{width:32px;height:32px}
+  .tutor-inner>nav,.tutor-compose{padding:5px 10px}
+  .tutor-compose form{margin:0}
+  .tutor-compose .tutor-line,.tutor-compose small{display:none}
+}
