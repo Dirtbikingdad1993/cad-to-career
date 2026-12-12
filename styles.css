@@ -164,3 +164,5 @@ body>main.content h1 {margin-top:1em}
 .support-tier h3{font-size:26px}
 .support-tier .btn{margin-top:8px}
 .support-prompt{border-color:#2f6a66}
+.portfolio-profile{margin-top:18px}.portfolio-share{border-top:1px solid var(--border, #d7e0e7);margin-top:22px;padding-top:20px}.portfolio-entry summary{cursor:pointer;display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap}.portfolio-entry summary::marker{color:#008c83}.portfolio-entry form{padding-top:20px}.portfolio-text{white-space:pre-wrap;overflow-wrap:anywhere}.portfolio-image-wrap{background:#eaf1f1;border-radius:10px;margin-bottom:18px;overflow:hidden;min-height:120px}.portfolio-image-wrap img{display:block;width:100%;max-height:360px;object-fit:contain}.portfolio-public-card{min-width:0}.portfolio-public-card h2{overflow-wrap:anywhere}.portfolio-hero h1{overflow-wrap:anywhere}
+[hidden]{display:none!important}

@@ -40,3 +40,10 @@ jobs:
           node tests/cloud-sync.cjs
 
 
+          node --test tests/portfolio.test.mjs tests/launch.cjs tests/social-auth.cjs
+      - name: Exercise phone and desktop workflows
+        run: |
+          python3 -m venv /tmp/cad-browser
+          /tmp/cad-browser/bin/pip install playwright==1.56.0
+          export CHROMIUM_PATH="$(command -v google-chrome)"
+          /tmp/cad-browser/bin/python tests/browser.py

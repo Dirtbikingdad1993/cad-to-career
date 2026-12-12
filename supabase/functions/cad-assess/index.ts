@@ -87,7 +87,9 @@ async function projectReview(req,user,body){
  if(!role)return response(req,{error:"Reviewer access required."},403);
  if(body.action==="review_queue"){
   const pending=await database("project_submissions","?status=eq.needs_review&project_id=gt.1&select=id,project_id,user_id,submitted_notes,evidence_paths,submitted_at&order=submitted_at.asc&limit=100");
-  return response(req,{role,pending});
+  const scans=pending.length?await database("evidence_scans","?submission_id=in.("+pending.map(row=>row.id).join(",")+")&select=submission_id,cleared"):[];
+  const results=new Map(scans.map(x=>[x.submission_id,x.cleared]));
+  return response(req,{role,pending:pending.map(row=>({...row,clearance:results.get(row.id)===true?"cleared":results.has(row.id)?"blocked":"pending"}))});
  }
  if(body.action!=="review")return response(req,{error:"Unsupported reviewer action"},400);
  const id=String(body.submissionId||"");
@@ -112,6 +114,8 @@ async function signedReviewEvidence(req,user,body){
  const submission=entries?.[0];
  if(!submission||!Array.isArray(submission.evidence_paths)||!submission.evidence_paths.includes(path)||!validEvidencePath(path,submission.user_id,submission.id))
    return response(req,{error:"File does not belong to this submission"},403);
+ const scans=await database("evidence_scans","?submission_id=eq."+id+"&select=cleared");
+ if(scans[0]?.cleared!==true)return response(req,{error:"Evidence is quarantined pending clearance."},409);
  const signed=await fetch(BASE+"/storage/v1/object/sign/cad-submissions/"+path.split("/").map(encodeURIComponent).join("/"),{
   method:"POST",headers:{"apikey":SERVICE,"Authorization":"Bearer "+SERVICE,"Content-Type":"application/json"},
   body:JSON.stringify({expiresIn:300})
