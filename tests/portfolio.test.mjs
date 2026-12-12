@@ -34,7 +34,7 @@ test('cover choices require the owner and submission path and image magic is che
  assert.equal(imageType(new TextEncoder().encode('<svg>')),null);
 });
 function mockBackend(){
- const db={portfolio_profiles:[],portfolio_entries:[],project_submissions:[{...plate},{...part},{...part,id:pendingId,status:'needs_review',score:null,reviewer_id:null,evidence_paths:[]}],project_reviews:[{...review}]};
+ const db={certificates:[],portfolio_profiles:[],portfolio_entries:[],project_submissions:[{...plate},{...part},{...part,id:pendingId,status:'needs_review',score:null,reviewer_id:null,evidence_paths:[]}],project_reviews:[{...review}]};
  let bytes=png, publicAllowed=true, userAllowed=true;
  const fetcher=async (input,init={})=>{
   const u=new URL(input), method=init.method||'GET';
@@ -141,4 +141,28 @@ test('shared and account quotas fail closed with retry guidance',async()=>{
  b.setPublicAllowed(false);const blocked=await get(h,plateId);assert.equal(blocked.status,429);assert.equal(blocked.headers.get('retry-after'),'60');
  b.setPublicAllowed(true);b.setUserAllowed(false);assert.equal((await post(h,'alice-token',{action:'load'})).status,429);
  b.setUserAllowed(true);const huge=await post(h,'alice-token',{action:'save_profile',displayName:'x'.repeat(17000)});assert.equal(huge.status,400);
+});
+
+test('public credential linking requires separate consent, the exact owned award and ongoing validity',async()=>{
+ const b=mockBackend(), h=createHandler({base:'https://db.test',service:'secret',fetcher:b.fetcher});
+ const own={id:randomUUID(),user_id:alice,issued_at:date,program_code:'cad-foundations',revoked_at:null,public_name:'Private until consent'};
+ const other={...own,user_id:bob,id:randomUUID()};
+ b.db.certificates.push(own,other);
+ const save=extra=>post(h,'alice-token',{action:'save_profile',displayName:'Alice',headline:'',bio:'',isPublic:true,...extra});
+ const id=(await read(await save({}))).body.profile.public_id;
+ const visible=async()=>(await read(await get(h,id))).body.certificate;
+ assert.equal(await visible(),null);
+ assert.equal((await save({shareCertificate:true,certificateId:other.id})).status,409);
+ assert.equal(await visible(),null);
+ const share={shareCertificate:true,certificateId:own.id};
+ assert.equal((await save(share)).status,200);
+ assert.deepEqual(await visible(),{id:own.id,issuedAt:date});
+ await save({shareCertificate:false});
+ assert.equal(await visible(),null);
+ await save(share);
+ own.revoked_at=date;
+ assert.equal(await visible(),null);
+ assert.equal((await save(share)).status,409);
+ own.id=randomUUID();own.revoked_at=null;
+ assert.equal(await visible(),null);
 });

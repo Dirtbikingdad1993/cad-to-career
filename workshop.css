@@ -1,0 +1,81 @@
+/* The drawing itself owns gestures. The surrounding page scrolls normally. */
+.view-tools{display:flex;align-items:center;flex-wrap:wrap;gap:5px;padding:8px;background:#1a3039;color:#eaf4ee}
+.view-tools button,.view-tools output{min-width:40px;min-height:42px;padding:7px 10px;display:inline-grid;place-items:center;font-size:.9rem}
+.view-tools button{border:1px solid #5b757d;background:#203e47;color:inherit;border-radius:5px;font-weight:700}
+.view-tools button:hover{background:#345962}
+.view-tools [data-view=in],.view-tools [data-view=out]{font-size:1.3rem;line-height:1}
+.view-tools output{font:600 .86rem ui-monospace,monospace;min-width:4em;padding-inline:2px}
+.view-tools [data-view=fit]{background:#bee7cc;color:#14382c}
+.view-surface,#canvasWrap{touch-action:none}
+.view-surface{user-select:none;-webkit-user-select:none;cursor:grab;display:block;width:100%;background:#f4f9fd;overflow:hidden}
+.view-surface:focus-visible{outline-offset:-4px;outline-color:#1a7161}
+#drawingSvg.view-surface{aspect-ratio:180/130}
+.view-surface [data-shape]{cursor:pointer;vector-effect:non-scaling-stroke;stroke-width:2}
+.view-surface [data-shape][aria-pressed=true]{stroke-width:3}
+.view-surface.is-panning,.view-surface.is-panning *{cursor:grabbing}
+.view-hint{font-size:.84rem!important;line-height:1.55;background:#dce9e6;color:#284541!important;margin:0!important;padding:9px 12px}
+.answer-sheet{padding:20px 0 0;line-height:1.55}
+.answer-sheet ol{list-style:none;margin:0;padding:0}
+.answer-sheet li{background:#182e34;padding:14px 18px;border-inline-start:4px solid #88d2ae;margin-block:12px}
+.answer-sheet li.answer-review{border-color:#f9c587;background:#342f2a}
+.answer-sheet p{margin:6px 0;color:#d4e5df}
+.answer-sheet li.answer-review strong{color:#ffcf91}
+.answer-sheet .answer-good strong{color:#a3edc6}
+@media(max-width:560px){
+ .view-tools{gap:4px;padding:6px}
+ .view-tools button{padding:7px;min-width:38px;font-size:.82rem}
+ .view-tools output{min-width:3.6em}
+}
+
+.workshop h1,.career-heading{font:400 clamp(2rem,4vw,3.6rem)/1.07 Georgia,serif;letter-spacing:-.025em}
+.workshop h2,.review-area h2{margin-top:1.5em}
+.workshop nav,.study-links{display:flex;gap:7px;flex-wrap:wrap;margin:15px 0 24px}
+.workshop nav a,.study-links a{color:#bde6d5;border-bottom:1px solid #698280;padding:11px 8px}
+.workshop nav a[aria-current]{border-bottom:3px solid #b6e5c9;color:white}
+.workshop p,.workshop li,.ws-lesson p,.prep,.review-area p{line-height:1.62;color:#d0dfdd}
+.workshop li{margin-bottom:12px}
+.workshop p a,.workshop li a,.prep a,.review-area a:not(.btn){text-decoration:underline;text-underline-offset:3px;color:#b5e9ce}
+.workshop figure{margin:0}
+.workshop img{width:100%;height:auto;border-radius:6px}
+.workshop figcaption{font-size:.93rem;line-height:1.5;color:#bdcfcb;margin-top:8px}
+.workshop details,.ws-support{padding:14px 0;border-top:1px solid #506368}
+.workshop summary,.ws-lesson summary,.review-area summary{cursor:pointer;font-weight:700}
+.ws-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;align-items:start;margin:22px 0}
+.ws-pair>*{min-width:0}
+.ws-lesson{margin:18px 0}
+.drawing-box{overflow:hidden;border-radius:6px}
+.drawing-box svg{background:#f1f4e8}
+.drawing-box p{font-size:.9rem}
+.coordinates{width:100%;border-collapse:collapse;font-size:.94rem;font-variant-numeric:tabular-nums}
+.coordinates th,.coordinates td{border-bottom:1px solid #43545a;padding:8px 5px;text-align:left}
+.coordinates caption{text-align:left;padding:6px 0;color:#b6e5c9;font-size:.86rem}
+.ws-row{min-width:0;display:flex;align-items:end;flex-wrap:wrap;gap:5px;margin:12px 0;padding:8px;border:1px solid #47626b}
+.ws-row input{width:100%;padding:8px 3px;min-height:42px;background:#0c1d24;border:1px solid #6b8289;color:white}
+.ws-row label{font-size:.85rem;flex:1 1 48px;min-width:0}
+.ws-row button{min-width:38px;height:42px;color:white;background:#5b3833;border:0}
+.prep{font-size:.94rem;padding:15px 0}
+#planResult{scroll-margin-top:100px}
+@media(min-width:980px){#preview+*{margin-bottom:8px}.workshop:has(#difficulty) .drawing-box{position:sticky;top:85px;max-height:calc(100vh - 100px);overflow:auto}}
+@media(max-width:960px){.ws-pair{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.ws-lesson{padding:9px}.ws-row{padding:6px}.ws-row label{flex-basis:40px}.workshop nav a{font-size:.9rem;padding:10px 3px}}
+
+
+.review-area,.review-area *{overflow-wrap:anywhere;min-width:0}
+.review-area summary{line-height:1.6}
+.review-area .btn{white-space:normal}
+.reviewForm output{font-size:1.3rem;font-weight:bold;color:#b8eacc}
+#reviewQueue,.portfolio-profile,.reviewForm,.review-area{margin-block:18px}
+#reviewQueue .panel{overflow-wrap:anywhere}
+#reviewQueue .reviewForm textarea{min-height:10rem}
+#printableCertificate{overflow-wrap:anywhere}
+#printableCertificate img{display:block;margin:18px auto}
+@media print{
+ body:has(#printableCertificate),body:has(#printableCertificate) #root{background:white!important;color:#102b23!important;min-height:auto}
+ body:has(#printableCertificate) :is(.sidebar,.topbar,.mobilebar,.cad-help-shell,#flash,.content>:not(#printableCertificate)){display:none!important}
+ body:has(#printableCertificate) :is(.shell,.main,.content){display:block;width:100%;margin:0;padding:0;min-height:auto}
+ #printableCertificate{break-inside:avoid;padding:9mm;background:white!important;color:#102b23!important;border:3px double #204b3c;text-align:center}
+ #printableCertificate *{color:#102b23!important}
+ #printableCertificate h1{font-size:24pt}#printableCertificate h2{font-size:18pt}
+ #printableCertificate p{font-size:11pt}
+ #printableCertificate img{width:36mm;max-width:100%}
+}

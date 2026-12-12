@@ -46,6 +46,11 @@ export function createHandler({base, service, fetcher = fetch}) {
     const ids = submissions.map(s => s.id).filter(isUuid);
     return ids.length ? db('project_reviews', '?submission_id=in.(' + ids.join(',') + ')&select=' + reviewFields) : [];
   }
+  async function activeCertificate(userId) {
+    const rows=await db('certificates','?user_id=eq.'+eq(userId)+'&program_code=eq.cad-foundations&select=id,issued_at,revoked_at');
+    const current=rows.find(row=>row.revoked_at===null && isUuid(row.id));
+    return current?{id:current.id,issuedAt:current.issued_at}:null;
+  }
   async function myData(userId) {
     const [profiles, entries, submissions] = await Promise.all([
       db('portfolio_profiles', '?user_id=eq.' + eq(userId) + '&select=*'),
@@ -55,11 +60,11 @@ export function createHandler({base, service, fetcher = fetch}) {
     const reviews = await reviewsFor(submissions);
     const items = await Promise.all(submissions.map(async s => ({id:s.id, projectNumber:s.project_id,
       status:s.status, submittedAt:s.submitted_at, verification:await verification(s, reviews), covers:imageChoices(s)})));
-    return {profile: profiles[0] || null, entries, submissions:items};
+    return {profile: profiles[0] || null, entries, submissions:items, certificate:await activeCertificate(userId)};
   }
   async function publicData(publicId) {
     if (!isUuid(publicId)) return null;
-    const profiles = await db('portfolio_profiles', '?public_id=eq.' + eq(publicId) + '&is_public=eq.true&select=user_id,display_name,headline,bio');
+    const profiles = await db('portfolio_profiles', '?public_id=eq.' + eq(publicId) + '&is_public=eq.true&select=user_id,display_name,headline,bio,shared_certificate_id');
     if (!profiles.length) return null;
     const profile = profiles[0];
     const entries = await db('portfolio_entries', '?user_id=eq.' + eq(profile.user_id) + '&is_public=eq.true&select=*&order=updated_at.desc&limit=100');
@@ -72,7 +77,9 @@ export function createHandler({base, service, fetcher = fetch}) {
       const submission = submissions.find(s => s.id === entry.submission_id);
       return submission ? publicProject(entry, submission, reviews) : null;
     }))).filter(Boolean);
-    return {profile:{displayName:profile.display_name, headline:profile.headline, bio:profile.bio}, projects, entries, submissions};
+    const candidate=profile.shared_certificate_id?await activeCertificate(profile.user_id):null;
+    const certificate=candidate&&candidate.id===profile.shared_certificate_id?candidate:null;
+    return {certificate,profile:{displayName:profile.display_name, headline:profile.headline, bio:profile.bio}, projects, entries, submissions};
   }
   async function readImage(path) {
     const res = await fetcher(base + '/storage/v1/object/authenticated/cad-submissions/' + path.split('/').map(encodeURIComponent).join('/'),
@@ -114,7 +121,7 @@ export function createHandler({base, service, fetcher = fetch}) {
           const image = await readImage(entry.cover_path);
           return new Response(image.bytes, {headers:{...commonHeaders(req), 'Content-Type':image.type, 'Content-Disposition':'inline'}});
         }
-        return response(req, {profile:data.profile, projects:data.projects});
+        return response(req, {profile:data.profile, projects:data.projects,certificate:data.certificate});
       }
       if (req.method !== 'POST') return response(req, {error:'Method not allowed.'}, 405);
       const user = await userFor(req);
@@ -130,6 +137,11 @@ export function createHandler({base, service, fetcher = fetch}) {
         const displayName = textField(body.displayName, 80, true);
         if (displayName.length < 2) return response(req, {error:'Use at least two characters for your display name.'}, 400);
         const values = {display_name:displayName, headline:textField(body.headline,120), bio:textField(body.bio,2000), is_public:body.isPublic, updated_at:new Date().toISOString()};
+        if(body.isPublic && body.shareCertificate===true){
+          const cert=await activeCertificate(user.id);
+          if(!cert || body.certificateId!==cert.id)return response(req,{error:'Refresh your credential before sharing.'},409);
+          values.shared_certificate_id=cert.id;
+        }else values.shared_certificate_id=null;
         const existing = await db('portfolio_profiles', '?user_id=eq.' + eq(user.id) + '&select=user_id');
         const rows = existing.length ? await db('portfolio_profiles', '?user_id=eq.' + eq(user.id), 'PATCH', values) :
           await db('portfolio_profiles', '', 'POST', {...values,user_id:user.id});

@@ -2,10 +2,11 @@ const test=require('node:test'), assert=require('node:assert/strict'), vm=requir
 const read=path=>require('node:fs').readFileSync(path,'utf8');
 test('all instructional pages have canonical addresses, directory links and usable content',()=>{
  const urls=[...read('vercel-output/sitemap.xml').matchAll(/<loc>https:\/\/cad-to-career.vercel.app(\/(?:learn|projects)\/[^<]+)<\/loc>/g)].map(m=>m[1]);
- assert.equal(new Set(urls).size,70);
+ assert.equal(new Set(urls).size,53+5+18);
  const directory=read('vercel-output/courses.html');
  for(const path of urls){
   const html=read('vercel-output'+path+'.html');
+  if(path.startsWith("/learn/")) assert.match(html,/About [0-9]+ min/);
   assert.ok(directory.includes('href="'+path+'"'));
   assert.ok(html.includes('rel="canonical" href="https://cad-to-career.vercel.app'+path+'"'));
   assert.match(html,/href="\/#\/(learn|projects)\//);

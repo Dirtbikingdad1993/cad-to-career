@@ -37,8 +37,8 @@ assert.ok(app.includes("Email delivery is temporarily limited."),"Show a usable 
 const practiceSandbox={window:{}};
 vm.runInNewContext(fs.readFileSync("practice-projects.js","utf8"),practiceSandbox,{timeout:2000});
 const additional=practiceSandbox.window.CAD_PRACTICE_PROJECTS;
-assert.equal(additional.length,12,"12 extra practice projects must be included");
-assert.equal(new Set(additional.map(p=>p.slug)).size,12,"extra project routes must be unique");
+assert.equal(additional.length,18,"18 extra practice projects must be included");
+assert.equal(new Set(additional.map(p=>p.slug)).size,18,"extra project routes must be unique");
 for(const p of additional){
  assert.match(p.slug,/^[a-z0-9-]+$/,"URL-safe project slug");
  assert.ok(p.title.length>10 && p.brief.length>100,"Each project needs a substantial brief: "+p.slug);
