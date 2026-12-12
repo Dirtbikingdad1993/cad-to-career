@@ -27,7 +27,8 @@ jobs:
           node --check lesson-guides.js
       - name: Validate curriculum and application integrity
         run: |
-          node scripts/build-public.mjs
+          npm ci --ignore-scripts --no-fund --no-audit
+          npm run build
           node --test tests/public-output.cjs
           node tests/smoke.cjs
           node --test tests/curriculum-integrity.cjs
@@ -35,11 +36,11 @@ jobs:
           node --test tests/expanded-curriculum.cjs
           node --test tests/lesson-guides.cjs
           node --test tests/geometry-feedback.cjs tests/workshop.cjs
-          node --test tests/funding.cjs
+          node --test tests/funding.cjs tests/pilot-metrics.cjs
           node --test tests/lab-accessibility.cjs
           node tests/cloud-sync.cjs
-
-
+          npm ci --prefix tests/db --ignore-scripts --no-fund --no-audit
+          node --test tests/assessment-security.cjs tests/db/*.test.cjs
           node --test tests/portfolio.test.mjs tests/launch.cjs tests/social-auth.cjs
       - name: Exercise phone and desktop workflows
         run: |

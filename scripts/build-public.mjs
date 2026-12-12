@@ -1,3 +1,4 @@
+import { build } from 'esbuild';
 import { cpSync, mkdirSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
@@ -20,7 +21,13 @@ for (const file of files) {
   mkdirSync(dirname(destination), { recursive: true });
   cpSync(file, destination);
 }
-console.log(`Prepared ${files.length} public files.`);
+await build({
+  entryPoints:['src/app.tsx'], bundle:true, minify:true, format:'iife', platform:'browser',
+  target:'es2020', jsx:'automatic', legalComments:'inline',
+  define:{'process.env.NODE_ENV':'"production"'}, outfile:join(output,'course-ui.js'),
+});
+cpSync('src/study.css',join(output,'study.css'));
+console.log(`Prepared ${files.length+2} public files.`);
 
 import {readFileSync,writeFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';

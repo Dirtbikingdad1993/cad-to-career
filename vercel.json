@@ -1,8 +1,9 @@
 {
   "version": 2,
-  "buildCommand": "node scripts/build-public.mjs",
+  "installCommand": "npm ci --include=dev --ignore-scripts --no-fund --no-audit",
+  "buildCommand": "npm run build",
   "outputDirectory": "vercel-output",
-  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- ':(top,glob)*.html' ':(top,glob)*.js' ':(top,glob)*.css' ':(top,glob)*.svg' manifest.webmanifest robots.txt sitemap.xml vercel.json resources pilot scripts/build-public.mjs",
+  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- ':(top,glob)*.html' ':(top,glob)*.js' ':(top,glob)*.css' ':(top,glob)*.svg' package.json package-lock.json tsconfig.json src manifest.webmanifest robots.txt sitemap.xml vercel.json resources pilot scripts/build-public.mjs",
   "cleanUrls": true,
   "trailingSlash": false,
   "headers": [

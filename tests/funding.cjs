@@ -36,7 +36,7 @@ test('funding config is public-safe and keeps lessons free', () => {
 });
 
 test('support page is reachable from the app and included in the public build', () => {
-  assert.match(fs.readFileSync('app.js', 'utf8'), /"\/support","Support us"/);
+  assert.match(fs.readFileSync('src/app.tsx', 'utf8'), /"\/support","Support us"/);
   assert.match(fs.readFileSync('scripts/build-public.mjs', 'utf8'), /'support\.html', 'support\.js', 'funding-config\.js'/);
   assert.match(fs.readFileSync('sitemap.xml', 'utf8'), /\/support</);
 });

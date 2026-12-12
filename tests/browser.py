@@ -15,12 +15,14 @@ http=ThreadingHTTPServer(('127.0.0.1',0),Site)
 Thread(target=http.serve_forever,daemon=True).start()
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
+    from journey import check_journey
+    check_journey(browser, f"http://127.0.0.1:{http.server_port}")
     for width in [360,1280]:
         page=browser.new_page(viewport={'width':width,'height':800},has_touch=width<500,is_mobile=width<500)
         page.set_default_timeout(3500)
         errors=[]
         page.on('pageerror',lambda e:errors.append(str(e)))
-        page.route('https://**',lambda r:r.abort())
+        page.route('**/*',lambda r:r.abort() if r.request.url.startswith('https:') else r.continue_())
         page.goto(f'http://127.0.0.1:{http.server_port}/')
         for url in ['courses','careers','workshop/placement','workshop/drills','workshop/desktop','workshop/fits','projects','portfolio','login','register','settings','dashboard','certificate']+['learn/lesson-'+str(i) for i in range(1,54)]+['projects/'+str(i) for i in range(1,6)]+['projects/practice/'+slug for slug in page.evaluate('CAD_PRACTICE_PROJECTS.map(p=>p.slug)')]+['lab/2d']:
             page.evaluate('(url)=>new Promise(done=>{addEventListener("hashchange",()=>requestAnimationFrame(()=>done()),{once:true}); location.hash="/"+url})',url)
@@ -84,6 +86,24 @@ with sync_playwright() as pw:
         assert camera()[2]<30
         def go(url):
             page.evaluate('(url)=>new Promise(done=>{addEventListener("hashchange",()=>requestAnimationFrame(()=>done()),{once:true}); location.hash="/"+url})',url)
+        go('courses')
+        page.focus('.skip-content')
+        page.keyboard.press('Enter')
+        assert page.evaluate('document.activeElement.id')=='content-start'
+        page.keyboard.press('Tab')
+        assert page.evaluate('document.activeElement.hash')=='#/learn/lesson-1'
+        assert page.locator('.listitem').count()==53
+        page.select_option('#content-start select','core')
+        assert page.locator('.listitem').count()==20
+        page.fill('input[type=search]','What CAD really is')
+        assert page.locator('.listitem').count()==1
+        go('glossary/4')
+        assert page.locator('dt').count()==4
+        page.fill('input[type=search]','radius')
+        assert 'Diameter and radius' in page.inner_text('dl')
+        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+2')
+        page.click('a.btn[href="#/learn/lesson-4"]')
+        page.wait_for_selector('#quizForm')
         go('careers')
         assert page.locator('article a[href*="/projects/practice/"]').count()==6
         assert page.evaluate('Array.from(document.querySelectorAll(\'article a[href*="/projects/practice/"]\')).every(a=>CAD_PRACTICE_PROJECTS.some(p=>a.href.endsWith("/"+p.slug)&&p.track===a.closest("article").querySelector("h2").textContent))')

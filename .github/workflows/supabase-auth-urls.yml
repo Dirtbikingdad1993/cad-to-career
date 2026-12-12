@@ -1,5 +1,10 @@
 name: Verify Supabase Auth setup
 on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/supabase-auth-urls.yml'
+      - 'scripts/auth-redirects.mjs'
   workflow_dispatch:
     inputs:
       mode:
@@ -29,4 +34,13 @@ jobs:
         env:
           SUPABASE_MANAGEMENT_PAT: ${{ secrets.SUPABASE_MANAGEMENT_PAT }}
           AUTH_MODE: ${{ github.event.inputs.mode }}
-        run: node scripts/auth-redirects.mjs "$AUTH_MODE"
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            if [ -z "$SUPABASE_MANAGEMENT_PAT" ]; then
+              echo "::warning::Auth configuration remains unverified. No management token configured."
+              echo "Auth configuration was not checked. A scoped management token is unavailable." >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            AUTH_MODE=check
+          fi
+          node scripts/auth-redirects.mjs "$AUTH_MODE"
