@@ -1,0 +1,13 @@
+.nav-symbol{display:contents}
+.skip-content{position:fixed;left:12px;top:-9rem;z-index:2000;background:#c7eccd;color:#102a26;padding:12px}
+.skip-content:focus{top:12px}
+#content-start:focus{outline:none}
+.study-filter{display:flex;align-items:end;gap:8px;margin:20px 0 12px}
+.study-filter label{flex:1;min-width:0}
+.terms-list{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr))}
+.terms-list dt{font-size:1.2rem;font-weight:700;margin-bottom:.5rem}
+.terms-list dd{margin:0;color:#ccdedf;line-height:1.6}
+.terms-list a,.lesson-terms{color:#b6e4cb;text-decoration:underline;text-underline-offset:3px}
+.lesson-terms{display:inline-block;padding:.7rem 0}
+footer.content.footer{margin-top:1rem;padding-top:1rem}
+@media print{body:has(#printableCertificate) footer.footer{display:none!important}}
