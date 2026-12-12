@@ -22,7 +22,7 @@ with sync_playwright() as pw:
         page.on('pageerror',lambda e:errors.append(str(e)))
         page.route('https://**',lambda r:r.abort())
         page.goto(f'http://127.0.0.1:{http.server_port}/')
-        for url in ['courses','projects','portfolio','login','register','settings','dashboard','certificate']+['learn/lesson-'+str(i) for i in range(1,54)]+['projects/'+str(i) for i in range(1,6)]+['lab/2d']:
+        for url in ['courses','careers','projects','portfolio','login','register','settings','dashboard','certificate']+['learn/lesson-'+str(i) for i in range(1,54)]+['projects/'+str(i) for i in range(1,6)]+['lab/2d']:
             page.evaluate('(url)=>new Promise(done=>{addEventListener("hashchange",()=>requestAnimationFrame(()=>done()),{once:true}); location.hash="/"+url})',url)
             assert page.locator('h1').count() and 'not found' not in page.locator('h1').first.inner_text().lower(),url
             assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+2'),(width,url)
