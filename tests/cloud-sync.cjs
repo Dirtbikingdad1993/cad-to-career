@@ -24,7 +24,14 @@ async function mockFetch(input,opts={}){
  if(path==="/auth/v1/logout")return answer({});
  if(path==="/rest/v1/cloud_workspaces"&&method==="GET")
   return id?answer(workspaces.has(id)?[workspaces.get(id)]:[]):answer({msg:"Unauthorized"},401);
+ if(path==="/rest/v1/cloud_workspaces"&&method==="PATCH"){
+  const prior=workspaces.get(id);
+  if(!prior||url.searchParams.get("updated_at")!=="eq."+prior.updated_at)return answer([]);
+  const row={...prior,payload:JSON.parse(opts.body).payload,updated_at:new Date(Date.parse(prior.updated_at)+1).toISOString()};
+  workspaces.set(id,row);return answer([row]);
+ }
  if(path==="/rest/v1/cloud_workspaces"&&method==="POST"){
+  if(workspaces.has(id))return answer({message:"duplicate"},409);
   if(!id)return answer({msg:"Unauthorized"},401);
   const body=JSON.parse(opts.body);
   if(body.user_id!==id)return answer({msg:"Forbidden"},403);
@@ -58,6 +65,11 @@ function makeDevice(){
  assert.equal(resumed.payload.lab[0].w,120,"CAD geometry must survive login on new device");
  assert.equal(resumed.payload.drafts["2"],"Spacer draft","project notes must survive");
 
+ await phone.signIn("alice@example.invalid","correct-horse-battery-staple");
+ await desktop.saveWorkspace({...resumed.payload,completed:[1,2,3,4]},resumed.updated_at);
+ await assert.rejects(phone.saveWorkspace({completed:[5]},resumed.updated_at),err=>err.status===409);
+ await assert.rejects(phone.saveWorkspace({completed:[5]}),err=>err.status===409);
+ assert.deepEqual(Array.from((await phone.loadWorkspace()).payload.completed),[1,2,3,4]);
  const stranger=makeDevice();
  await stranger.signIn("bob@example.invalid","another-safe-password");
  assert.equal(await stranger.loadWorkspace(),null,"unrelated account must not load Alice's workspace");

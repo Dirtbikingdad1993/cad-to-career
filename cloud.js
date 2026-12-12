@@ -82,6 +82,12 @@ async function signIn(email,password){
   if(!user)user=await request("/auth/v1/user","GET",undefined,true);
   recovery=false;emit();return user;
 }
+async function acceptOAuthSession(data){
+  if(!data?.access_token||!data?.refresh_token)throw Error("Session tokens were not returned.");
+  // Validate the new identity before replacing any existing signed-in session.
+  const profile=await request("/auth/v1/user","GET",undefined,false,{headers:{"Authorization":"Bearer "+data.access_token}});
+  acceptToken({...data,user:profile});user=profile;recovery=false;emit();return user;
+}
 async function signUp(email,password){
   const redirect=encodeURIComponent("https://cad-to-career.vercel.app/");
   const result=await request("/auth/v1/signup?redirect_to="+redirect,"POST",{email,password},false);
@@ -104,11 +110,14 @@ async function loadWorkspace(){
   const rows=await request("/rest/v1/cloud_workspaces?user_id=eq."+encodeURIComponent(user.id)+"&select=user_id,payload,updated_at","GET",undefined,true);
   return Array.isArray(rows)&&rows.length?rows[0]:null;
 }
-async function saveWorkspace(payload){
+async function saveWorkspace(payload, revision=null){
   if(!user)throw Error("Please sign in to sync.");
   if(!payload||typeof payload!=="object"||Array.isArray(payload))throw Error("Invalid workspace.");
-  const rows=await request("/rest/v1/cloud_workspaces?on_conflict=user_id","POST",{user_id:user.id,payload:payload},true,{headers:{"Prefer":"resolution=merge-duplicates,return=representation"}});
-  if(!Array.isArray(rows)||!rows.length)throw Error("Cloud save was not acknowledged.");
+  const path="/rest/v1/cloud_workspaces";
+  const filter="?user_id=eq."+encodeURIComponent(user.id)+"&updated_at=eq."+encodeURIComponent(revision);
+  const rows=await request(revision?path+filter:path,revision?"PATCH":"POST",
+    revision?{payload}:{user_id:user.id,payload},true,{headers:{Prefer:"return=representation"}});
+  if(!Array.isArray(rows)||!rows.length)throw Object.assign(Error("Workspace changed on another device"),{status:409});
   return rows[0];
 }
 async function uploadEvidence(submissionId,file){
@@ -155,7 +164,24 @@ async function issueCertificate(publicName){return assess("issue_certificate",{p
 async function signedEvidence(submissionId,path){return assess("review_file",{submissionId,path})}
 async function verifyCertificate(id){return request("/functions/v1/cad-verify?id="+encodeURIComponent(id),"GET",undefined,false)}
 
-window.CAD_CLOUD={init,signIn,signUp,signOut,sendRecovery,changePassword,loadWorkspace,saveWorkspace,askTutor,
+async function portfolioAction(action,values){
+  if(!user)throw Error("Sign in to manage your portfolio.");
+  return request("/functions/v1/cad-portfolio","POST",Object.assign({action},values||{}),true);
+}
+async function portfolioPublic(id){return request("/functions/v1/cad-portfolio?id="+encodeURIComponent(id),"GET",undefined,false)}
+async function portfolioCover(id,submissionId){
+  const res=await fetch(url+"/functions/v1/cad-portfolio?id="+encodeURIComponent(id)+"&cover="+encodeURIComponent(submissionId),{headers:{apikey:publishable}});
+  if(!res.ok)throw Error("Image unavailable.");
+  const type=(res.headers.get("Content-Type")||"").split(";")[0];
+  if(type!=="image/png"&&type!=="image/jpeg")throw Error("Invalid image.");
+  return res.blob();
+}
+
+window.CAD_CLOUD={acceptOAuthSession,
+  portfolioLoad:()=>portfolioAction("load"),portfolioSaveProfile:values=>portfolioAction("save_profile",values),
+  portfolioSaveEntry:values=>portfolioAction("save_entry",values),portfolioDeleteEntry:submissionId=>portfolioAction("delete_entry",{submissionId}),
+  portfolioRotateLink:()=>portfolioAction("rotate_link"),portfolioPublic,portfolioCover,
+init,signIn,signUp,signOut,sendRecovery,changePassword,loadWorkspace,saveWorkspace,askTutor,
   uploadEvidence,createSubmission,listSubmissions,getReviewInfo,assess,officialStatus,getOfficialQuestions,gradeOfficialQuiz,confirmOfficialExercise,gradeOfficialGeometry,loadReviewQueue,reviewProject,issueCertificate,verifyCertificate,signedEvidence,
   currentUser:()=>user,isRecovering:()=>recovery,configured:()=>Boolean(url&&publishable)};
 })();

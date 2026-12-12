@@ -10,7 +10,7 @@ var selected=null,history=[],future=[],lastGrading=null;
 var activeStorageKey=KEY,cloudReady=false,cloudDirty=false,cloudSaveTimer=null,cloudSaveInFlight=null,cloudLoadSequence=0,cloudStatus="Guest • device only",verifiedStatus=null,reviewerRole=null;
 var root=document.getElementById("root");
 function saveLocalOnly(){try{localStorage.setItem(activeStorageKey,JSON.stringify(state))}catch(e){notify("Browser storage unavailable. Export your progress instead.")}}
-function save(){state._updatedAt=new Date().toISOString();saveLocalOnly();if(window.CAD_CLOUD&&CAD_CLOUD.currentUser()&&cloudReady)queueCloudSync()}
+function save(){state._updatedAt=new Date().toISOString();saveLocalOnly();if(window.CAD_CLOUD&&CAD_CLOUD.currentUser()){if(cloudReady)queueCloudSync();else{cloudDirty=true;try{localStorage.setItem(activeStorageKey+"-pending","1")}catch(_){}}}}
 function escapeHtml(s){return String(s===undefined||s===null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function icon(name){var shapes={home:'<path d="m3 10 9-7 9 7v10H3z"/><path d="M9 20v-7h6v7"/>',book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',lab:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 8h8v8H8z"/>',layers:'<path d="m12 2 9 5-9 5-9-5 9-5z"/><path d="m3 12 9 5 9-5M3 17l9 5 9-5"/>',chart:'<path d="M3 3v18h18"/><path d="M7 16v-4m5 4V8m5 8V5"/>',award:'<circle cx="12" cy="8" r="6"/><path d="m8 13-2 9 6-3 6 3-2-9"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',check:'<path d="m4 12 5 5L20 6"/>',download:'<path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/>',arrow:'<path d="M4 12h16m-7-7 7 7-7 7"/>',heart:'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M19 13.5a7.5 7.5 0 0 0 0-3l2-1.5-2-3.5-2.5 1a8 8 0 0 0-2.5-1.5L13.5 2h-3l-.5 3a8 8 0 0 0-2.5 1.5L5 5.5 3 9l2 1.5a7.5 7.5 0 0 0 0 3L3 15l2 3.5 2.5-1A8 8 0 0 0 10 19l.5 3h3l.5-3a8 8 0 0 0 2.5-1.5l2.5 1 2-3.5z"/>'};return '<svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewBox="0 0 24 24" aria-hidden="true">'+(shapes[name]||shapes.lab)+'</svg>'}
 var nav=[["#/","Overview","home"],["#/courses","Courses","book"],["#/lab/2d","2D CAD Lab","lab"],["#/projects","Projects","layers"],["#/dashboard","Dashboard","chart"],["#/portfolio","Portfolio","user"],["#/certificate","Certificate","award"],["/support","Support us","heart"]];
@@ -205,7 +205,8 @@ function portfolio(){
   const record=latest[p.id],draft=Boolean(state.drafts[p.id]);const status=record?record.status==="approved"?"Approved · "+record.score+"/100":record.status.replaceAll("_"," "):draft?"Notes drafted":"Not submitted";
   return '<div class="card"><div class="row between"><span class="badge">Project 0'+p.id+'</span><span class="badge '+(record?.status==="approved"?"done":"pending")+'">'+escapeHtml(status)+'</span></div><h3>'+escapeHtml(p.title)+'</h3><p>'+escapeHtml(p.evidence)+'</p>'+(record?'<p class="smalltext muted">Last submitted: '+escapeHtml(new Date(record.submitted_at).toLocaleDateString())+'</p>':'')+'<a href="#/projects/'+p.id+'" class="btn small">View project & evidence</a></div>'
  }).join("")+'</div>'+practicePortfolioHtml()+(cloudUser()?'<div class="actions"><button class="btn" type="button" id="refreshVerified">Refresh review status</button></div>':'');
- layout(html,"Portfolio");
+ layout(html+'<section id="portfolioEditor"></section>',"Portfolio");
+ if(window.CAD_PORTFOLIO)CAD_PORTFOLIO.renderEditor(document.getElementById("portfolioEditor"));
 }
 function certificate(){
  const data=verifiedStatus||{quizzes:[],lessons:[],projects:[],certificates:[]};
@@ -254,13 +255,31 @@ function topCloudHtml(){return '<span class="pill" id="cloudBadge">'+escapeHtml(
 function cloudNoticeText(){return cloudUser()?"Signed in as "+escapeHtml(cloudUser().email||"student")+". Your practice workspace can sync to Supabase when online. Official certification still requires verified reviewer assessment.":"Guest mode saves progress on this device only. Sign in or create a free account to carry your progress between your phone and computer."}
 function dashboardCloudMessage(){return cloudUser()?"Your practice progress and CAD geometry are stored privately in the cloud after synchronization. Locally recorded quiz results are not verified credential credit.":"This is browser-only practice progress. Create a free account to sync it online. This is not verified credential credit."}
 function accountPanelHtml(){return '<section class="panel" data-margin-top="20"><h3>Cloud account & sync</h3>'+(cloudUser()?'<p>Signed in as <strong>'+escapeHtml(cloudUser().email||"Student")+'</strong>. <span id="accountCloudStatus">'+escapeHtml(cloudStatus)+'</span>.</p><div class="actions"><button class="btn primary" type="button" id="syncNow">Save online now</button><button class="btn" type="button" id="importGuest">Import guest practice</button><button class="btn warning" type="button" id="signOut">Sign out</button></div><p class="smalltext muted">You can log out and sign in again on another device to retrieve saved work. Keep a backup if you intend to work offline for a long period.</p>':'<p>Your current learning progress has no online backup.</p><div class="actions"><a class="btn primary" href="#/register">Create free account</a><a class="btn" href="#/login">Sign in</a></div>')+'</section>' + (reviewerRole?'<div class="actions"><a href="#/reviewer" class="btn">Open authorized reviewer desk</a></div>':'')}
+function showSocialSignIn(){
+ var container=document.getElementById("social-signin");
+ if(!container||!window.CAD_SOCIAL)return;
+ CAD_SOCIAL.enabledProviders().then(function(providers){
+   if(!container.isConnected||!providers.length)return;
+   container.hidden=false;
+   var label=document.createElement("p");label.className="smalltext muted";label.textContent="Or continue with";container.appendChild(label);
+   providers.forEach(function(provider){
+     var button=document.createElement("button");button.className="btn";button.type="button";button.textContent="Continue with "+provider.label;
+     button.addEventListener("click",async function(){
+       var buttons=container.querySelectorAll("button");buttons.forEach(function(item){item.disabled=true});
+       try{await CAD_SOCIAL.begin(provider.id)}
+       catch(error){var out=document.getElementById("authResult");if(out)out.textContent=error.message||"Could not start sign-in.";buttons.forEach(function(item){item.disabled=false})}
+     });
+     container.appendChild(button);
+   });
+ }).catch(function(){/* Email sign-in remains available when provider settings cannot be reached. */});
+}
 function accountPage(mode){
  var user=cloudUser(),register=mode==="/register",forgot=mode==="/forgot-password",reset=mode==="/reset-password";
  var heading=register?"Create your free account":forgot?"Reset your password":reset?"Choose a new password":"Welcome back";
  var intro=register?"Create one private account to keep lessons, quizzes, drawings, notes and project history available on your Android phone and computer. Public verification emails are still in pilot setup until the custom SMTP sender is connected.":forgot?"Enter your email address and we will send a password reset link.":reset?"Set a new password to secure your account.":"Sign in to restore your saved CAD practice and learning progress from the cloud.";
  var id=register?"registerForm":forgot?"forgotForm":reset?"passwordForm":"loginForm";
- var html='<div class="eyebrow">YOUR CAD TO CAREER ACCOUNT</div><h1>'+heading+'</h1><p class="muted">'+intro+'</p><div class="grid two"><section class="panel"><form id="'+id+'"><div class="stack">'+(!reset?'<label class="field">Email address<input name="email" type="email" autocomplete="email" required placeholder="you@example.com" maxlength="200"/></label>':'')+(!forgot?'<label class="field">'+(reset?"New password":"Password")+'<input name="password" type="password" autocomplete="'+(register?"new-password":reset?"new-password":"current-password")+'" required minlength="'+(register||reset?"10":"1")+'" maxlength="200" placeholder="'+(register||reset?"At least 10 characters":"Your password")+'"/></label>':'')+(register?'<label class="field">Confirm password<input type="password" name="confirm" autocomplete="new-password" required minlength="10"/></label>':'')+'<button class="btn primary" type="submit">'+(register?"Create account":forgot?"Send reset link":reset?"Update password":"Sign in")+'</button></div></form><div id="authResult" role="status" data-margin-top="15"></div><div class="actions">'+(register?'<a href="#/login" class="btn small">Already registered? Sign in</a>':forgot?'<a href="#/login" class="btn small">Return to sign in</a>':reset?'<a href="#/settings" class="btn small">Account settings</a>':'<a href="#/register" class="btn small">New? Create an account</a><a href="#/forgot-password" class="btn small">Forgot password?</a>')+'</div></section><div class="panel"><h3>Private progress across devices</h3><p>Use the same email and password on a phone, laptop or desktop to load your own cloud workspace.</p><div class="notice">Email confirmation may be required before your first sign-in. Existing guest data is not automatically added to somebody else’s account; you can import it from Settings after signing in.</div><p class="smalltext muted">Private workspace access is restricted by database row-level security. Browser-stored practice scores do not grant official certificates.</p>'+(user?'<a href="#/dashboard" class="btn small">Continue as '+escapeHtml(user.email||"student")+'</a>':'')+'</div></div>';
- layout(html,"Account")
+ var html='<div class="eyebrow">YOUR CAD TO CAREER ACCOUNT</div><h1>'+heading+'</h1><p class="muted">'+intro+'</p><div class="grid two"><section class="panel"><form id="'+id+'"><div class="stack">'+(!reset?'<label class="field">Email address<input name="email" type="email" autocomplete="email" required placeholder="you@example.com" maxlength="200"/></label>':'')+(!forgot?'<label class="field">'+(reset?"New password":"Password")+'<input name="password" type="password" autocomplete="'+(register?"new-password":reset?"new-password":"current-password")+'" required minlength="'+(register||reset?"10":"1")+'" maxlength="200" placeholder="'+(register||reset?"At least 10 characters":"Your password")+'"/></label>':'')+(register?'<label class="field">Confirm password<input type="password" name="confirm" autocomplete="new-password" required minlength="10"/></label>':'')+'<button class="btn primary" type="submit">'+(register?"Create account":forgot?"Send reset link":reset?"Update password":"Sign in")+'</button></div></form><div id="social-signin" class="stack" hidden></div><div id="authResult" role="status" data-margin-top="15"></div><div class="actions">'+(register?'<a href="#/login" class="btn small">Already registered? Sign in</a>':forgot?'<a href="#/login" class="btn small">Return to sign in</a>':reset?'<a href="#/settings" class="btn small">Account settings</a>':'<a href="#/register" class="btn small">New? Create an account</a><a href="#/forgot-password" class="btn small">Forgot password?</a>')+'</div></section><div class="panel"><h3>Private progress across devices</h3><p>Use the same email and password on a phone, laptop or desktop to load your own cloud workspace.</p><div class="notice">Email confirmation may be required before your first sign-in. Existing guest data is not automatically added to somebody else’s account; you can import it from Settings after signing in.</div><p class="smalltext muted">Private workspace access is restricted by database row-level security. Browser-stored practice scores do not grant official certificates.</p>'+(user?'<a href="#/dashboard" class="btn small">Continue as '+escapeHtml(user.email||"student")+'</a>':'')+'</div></div>';
+ layout(html,"Account");if(!forgot&&!reset&&!user)showSocialSignIn();
 }
 function cleanWorkspace(raw){
  var v={completed:[],quizzes:{},project1:null,drafts:{},notes:{},portfolio:[],displayName:"",lab:[],practiceProjects:{}};
@@ -291,20 +310,69 @@ function refreshOfficialStatus(){
 }
 function queueCloudSync(){
  if(!cloudUser()||!cloudReady)return;
- cloudDirty=true;setCloudStatus("Changes pending");
+ cloudDirty=true;try{localStorage.setItem(activeStorageKey+"-pending","1")}catch(_){}setCloudStatus("Changes pending");
  clearTimeout(cloudSaveTimer);
  cloudSaveTimer=setTimeout(function(){flushCloudSync().catch(function(e){console.warn("Cloud sync pending:",e.message)})},900);
 }
+var syncBase=null, syncRevision=null;
+function rememberBase(row){
+ syncBase=cleanWorkspace(row?.payload);
+ syncRevision=row?.updated_at||null;
+ try{localStorage.setItem(activeStorageKey+"-base",JSON.stringify({payload:syncBase,updated_at:syncRevision}))}catch(_){}
+}
+function mergeWorkspace(base,local,remote){
+ const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+ const merged=cleanWorkspace(local);
+ function pick(key,old,mine,theirs){
+   if(same(mine,old))return theirs;
+   if(same(theirs,old)||same(mine,theirs))return mine;
+   try{localStorage.setItem(activeStorageKey+"-recovery",JSON.stringify({local,remote}))}
+   catch(_){throw Error("Export your changes and free device storage before resolving the conflict.")}
+   return confirm("Two devices changed "+key+". OK keeps this device’s edit. Cancel keeps the online edit. A recovery copy is stored on this device.")?mine:theirs;
+ }
+ merged.completed=Array.from(new Set([...remote.completed,...local.completed]));
+ for(const field of ["drafts","practiceProjects","quizzes"]){
+   for(const key of new Set([...Object.keys(local[field]),...Object.keys(remote[field])])){
+     const mine=local[field][key],theirs=remote[field][key];
+     merged[field][key]=field==="quizzes"?(mine&&(!theirs||mine.score>=theirs.score)?mine:theirs):
+       pick(field+" "+key,base[field][key],mine,theirs);
+   }
+ }
+ merged.lab=pick("your drawing",base.lab,local.lab,remote.lab);
+ merged.project1=same(merged.lab,local.lab)?local.project1:remote.project1;
+ merged.displayName=pick("your display name",base.displayName,local.displayName,remote.displayName);
+ return cleanWorkspace(merged);
+}
 async function flushCloudSync(){
  clearTimeout(cloudSaveTimer);
- if(!cloudUser()||!cloudReady)return;
+ if(!cloudUser()||!cloudReady)throw Error("Wait for the account to load.");
  if(cloudSaveInFlight){await cloudSaveInFlight;if(cloudDirty)return flushCloudSync();return}
- if(!cloudDirty){setCloudStatus("Cloud saved");return}
- cloudDirty=false;setCloudStatus("Saving to cloud…");
- var snapshot=JSON.parse(JSON.stringify(cleanWorkspace(state)));
- cloudSaveInFlight=CAD_CLOUD.saveWorkspace(snapshot);
- try{await cloudSaveInFlight;setCloudStatus("Cloud saved")}
- catch(e){cloudDirty=true;setCloudStatus("Offline • changes pending");throw e}
+ if(!cloudDirty)return;
+ const seq=cloudLoadSequence;
+ cloudSaveInFlight=(async()=>{
+   for(let attempt=0;attempt<4;attempt++){
+     if(seq!==cloudLoadSequence)return;
+     cloudDirty=false;setCloudStatus("Saving to cloud…");
+     const snapshot=cleanWorkspace(state);
+     try{
+       const row=await CAD_CLOUD.saveWorkspace(snapshot,syncRevision);
+       if(seq!==cloudLoadSequence)return;
+       rememberBase(row);
+       if(!cloudDirty){try{localStorage.removeItem(activeStorageKey+"-pending")}catch(_){}setCloudStatus("Cloud saved")}
+       return;
+     }catch(err){
+       if(err.status!==409)throw err;
+       const current=await CAD_CLOUD.loadWorkspace();
+       if(seq!==cloudLoadSequence)return;
+       if(!current)throw Error("Cloud workspace unavailable. Try again.");
+       state=mergeWorkspace(syncBase||cleanWorkspace({}),cleanWorkspace(state),cleanWorkspace(current.payload));
+       rememberBase(current);saveLocalOnly();cloudDirty=true;render();
+     }
+   }
+   throw Error("Multiple devices are still editing. Retry sync.");
+ })();
+ try{await cloudSaveInFlight}
+ catch(e){if(seq===cloudLoadSequence){cloudDirty=true;setCloudStatus("Changes pending · retry sync")}throw e}
  finally{cloudSaveInFlight=null}
  if(cloudDirty)return flushCloudSync();
 }
@@ -315,24 +383,26 @@ async function enterCloudAccount(user){
  activeStorageKey="cad-to-career-account-"+user.id;
  var cached;
  try{cached=cleanWorkspace(JSON.parse(localStorage.getItem(activeStorageKey)||"{}"))}catch(_){cached=cleanWorkspace({})}
+ let pending=false,prior=null;
+ try{pending=!!localStorage.getItem(activeStorageKey+"-pending");prior=JSON.parse(localStorage.getItem(activeStorageKey+"-base")||"null")}catch(_){}
+ syncBase=cleanWorkspace(prior?.payload);syncRevision=prior?.updated_at||null;
  state=cached;selected=null;setCloudStatus("Loading cloud…");render();
  try{
-   var cloud=await CAD_CLOUD.loadWorkspace();
+   const cloud=await CAD_CLOUD.loadWorkspace();
    if(sequence!==cloudLoadSequence||cloudUser()?.id!==user.id)return;
+   const changed=cloudDirty||pending||state!==cached||JSON.stringify(cleanWorkspace(state))!==JSON.stringify(syncBase)&&!prior&&meaningfulWorkspace(state);
    if(cloud){
-     var remote=cleanWorkspace(cloud.payload);
-     var localTime=Date.parse(cached._updatedAt||"")||0,remoteTime=Date.parse(cloud.updated_at||"")||0;
-     if(meaningfulWorkspace(cached)&&localTime>remoteTime+1500){
-       if(confirm("This device has unsynced learning changes newer than the cloud. Keep and upload this device’s copy? Choose Cancel to load the cloud copy.")){state=cached;cloudDirty=true}
-       else state=remote;
-     }else state=remote;
-   }else {state=cached;cloudDirty=true}
+     const remote=cleanWorkspace(cloud.payload);
+     state=changed?mergeWorkspace(syncBase,cleanWorkspace(state),remote):remote;
+     cloudDirty=!!changed;
+   }else cloudDirty=true;
+   rememberBase(cloud);
    cloudReady=true;saveLocalOnly();setCloudStatus(cloudDirty?"Changes pending":"Cloud saved");render();
    if(cloudDirty)queueCloudSync();
    refreshOfficialStatus();
  }catch(e){
    if(sequence!==cloudLoadSequence)return;
-   cloudReady=true;state=cached;setCloudStatus("Offline • changes pending");render();
+   cloudReady=true;cloudDirty=pending||meaningfulWorkspace(state);setCloudStatus("Offline • changes pending");render();
    notify("Cloud unavailable. Changes are saved on this device; sign in while online to sync.");
  }
 }
@@ -365,7 +435,7 @@ async function loadReviewerQueue(){
  }catch(error){target.innerHTML='<div class="notice warning">'+escapeHtml(error.message||"Could not load review queue")+'</div>'}
 }
 
-function render(){var p=page();if(p==="/login"||p==="/register"||p==="/forgot-password"||p==="/reset-password")accountPage(p);else if(p==="/")overview();else if(p==="/courses")courses();else if(p.indexOf("/learn/")===0)lesson(p.split("/")[2]);else if(p==="/lab/2d")lab();else if(p==="/projects")projects();else if(/^\/projects\/[1-5]$/.test(p))project(Number(p.split("/")[2]));else if(/^\/projects\/practice\/[a-z0-9-]+$/.test(p))practiceProject(p.split("/")[3]);else if(p==="/dashboard")dashboard();else if(p==="/portfolio")portfolio();else if(p==="/reviewer")reviewerDesk();else if(p==="/certificate")certificate();else if(/^\/verify\/[0-9a-f-]{36}$/i.test(p))publicVerification(p.split("/")[2]);else if(p==="/settings")settings();else notfound()}
+function render(){var p=page();if(p==="/login"||p==="/register"||p==="/forgot-password"||p==="/reset-password")accountPage(p);else if(p==="/")overview();else if(p==="/courses")courses();else if(p.indexOf("/learn/")===0)lesson(p.split("/")[2]);else if(p==="/lab/2d")lab();else if(p==="/projects")projects();else if(/^\/projects\/[1-5]$/.test(p))project(Number(p.split("/")[2]));else if(/^\/projects\/practice\/[a-z0-9-]+$/.test(p))practiceProject(p.split("/")[3]);else if(p==="/dashboard")dashboard();else if(p==="/portfolio")portfolio();else if(/^\/portfolio\/[0-9a-f-]{36}$/i.test(p)&&window.CAD_PORTFOLIO){layout('<section id="publicPortfolio"></section>',"Shared portfolio");CAD_PORTFOLIO.renderPublic(document.getElementById("publicPortfolio"),p.split("/")[2])}else if(p==="/reviewer")reviewerDesk();else if(p==="/certificate")certificate();else if(/^\/verify\/[0-9a-f-]{36}$/i.test(p))publicVerification(p.split("/")[2]);else if(p==="/settings")settings();else notfound()}
 function notify(msg){var n=document.getElementById("flash");if(!n){n=document.createElement("div");n.id="flash";n.setAttribute("role","status");document.body.appendChild(n)}n.textContent=msg;setTimeout(function(){if(n.parentNode)n.remove()},3900)}
 document.addEventListener("submit",function(e){if(e.target.id!=="quizForm")return;e.preventDefault();var id=Number(e.target.getAttribute("data-id")),l=content.lessons.find(function(x){return x.id===id}),correct=0;var fd=new FormData(e.target);l.quiz.forEach(function(q,i){if(fd.get("q"+i)===q.answer)correct++});var score=Math.round(correct/l.quiz.length*100),pass=score>=80;state.quizzes[id]={score:score,passed:pass,date:new Date().toISOString()};if(!pass)state.completed=state.completed.filter(function(n){return n!==id});save();var out=document.getElementById("quizResult");if(out)out.innerHTML='<div class="notice '+(pass?"":"warning")+'" data-margin-top="16"><strong>'+score+'% · '+(pass?"Passed":"Retry required")+'</strong><br>'+l.quiz.map(function(q,i){return 'Question '+(i+1)+': '+(fd.get("q"+i)===q.answer?"Correct":"Incorrect; review lesson content")+'.'}).join("<br>")+'</div>';var button=document.getElementById("completeLesson");if(button)button.disabled=!pass;
 
@@ -571,15 +641,29 @@ if(b.id==="importGuest"){if(cloudUser())mergeGuestPractice();return}
    b.disabled=true;var synchronized=true,privateCacheKey=activeStorageKey;
    try{await flushCloudSync()}
    catch(err){synchronized=false;if(!confirm("Latest changes could not reach the cloud. They remain cached on this device. Sign out anyway?")){b.disabled=false;return}}
-   try{await CAD_CLOUD.signOut();if(synchronized)localStorage.removeItem(privateCacheKey);location.hash="#/login";notify("Signed out. Your cloud progress can be restored on any device after signing in.")}
+   try{await CAD_CLOUD.signOut();if(synchronized)for(const suffix of ["","-base","-pending","-recovery"])localStorage.removeItem(privateCacheKey+suffix);location.hash="#/login";notify("Signed out. Your cloud progress can be restored on any device after signing in.")}
    catch(err){notify("Sign out failed: "+err.message);b.disabled=false}
  }
 });
 window.addEventListener("cad-auth-change",function(e){enterCloudAccount(e.detail.user).catch(function(err){console.error("Unable to load account:",err)})});
 window.addEventListener("online",function(){if(cloudDirty&&cloudUser())flushCloudSync().catch(function(){})});
-if(window.CAD_CLOUD){CAD_CLOUD.init().catch(function(e){console.warn("Cloud initialization failed",e.message)})}
+if(window.CAD_CLOUD){
+ (async function(){
+   try{
+     if(window.CAD_SOCIAL?.hasCallback()){
+       var socialSession=await CAD_SOCIAL.completeCallback();
+       await CAD_CLOUD.acceptOAuthSession(socialSession);
+       location.hash="#/dashboard";
+       notify("Signed in. Restoring your private learning workspace.");
+     }else await CAD_CLOUD.init();
+   }catch(error){
+     await CAD_CLOUD.init().catch(function(e){console.warn("Cloud initialization failed",e.message)});
+     notify(error.message||"Sign-in could not be completed. Please try again.");
+   }
+ })();
+}
 
-window.addEventListener("hashchange",function(){render();window.scrollTo(0,0)});
+window.addEventListener("hashchange",function(){render();window.scrollTo(0,0);const heading=root.querySelector("h1");if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true})}});
 render();
 if(typeof navigator!=="undefined" && "serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){/* offline is optional */})})}
 })();

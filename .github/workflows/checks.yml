@@ -40,3 +40,4 @@ jobs:
           node tests/cloud-sync.cjs
 
 
+          node --test tests/portfolio.test.mjs tests/launch.cjs tests/social-auth.cjs
