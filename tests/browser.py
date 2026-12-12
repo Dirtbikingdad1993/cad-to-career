@@ -15,6 +15,8 @@ http=ThreadingHTTPServer(('127.0.0.1',0),Site)
 Thread(target=http.serve_forever,daemon=True).start()
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
+    from tutor import check_tutor
+    check_tutor(browser, f"http://127.0.0.1:{http.server_port}")
     from verifier import check_verifier
     check_verifier(browser, f"http://127.0.0.1:{http.server_port}")
     from journey import check_journey

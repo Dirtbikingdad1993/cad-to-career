@@ -4,9 +4,9 @@
 
 Check the published contact mailbox each business day. Record receipt, request type and a case ID in the private support log. Never ask for a password. Verify control of the account through its registered address and a signed-in confirmation. Escalate disputed ownership. Start the 30-day deadline on verification and set reminders for days 7, 21 and 27.
 
-For exports, collect only the verified account’s profile, workspace, results, decisions, submissions and owned files. Exclude question keys, internal notes and other accounts. Deliver privately using an expiring authenticated link. Confirm receipt before closing.
+For exports, collect only the verified account’s profile, workspace, results, decisions, submissions, private tutor data (cad_tutor_memory) and owned files. Exclude question keys, internal notes and other accounts. Deliver privately using an expiring authenticated link. Confirm receipt before closing.
 
-For deletion, confirm scope, offer export first, disable public sharing and revoke certificates. End sessions, inventory owned objects in cad-submissions and remove them through the Storage API before deleting the Auth account. Check foreign keys on reviewer records before deleting a reviewer. Verify that related private records and files are gone and that former public links return no valid record. Confirm completion by email. Keep a minimal case log, never student designs. Reapply completed deletions following backup restoration.
+For deletion, confirm scope, offer export first, disable public sharing and revoke certificates. End sessions, inventory owned objects in cad-submissions and remove them through the Storage API before deleting the Auth account. Confirm deletion of cad_tutor_memory after the account deletion cascade. Check foreign keys on reviewer records before deleting a reviewer. Verify that related private records and files are gone and that former public links return no valid record. Confirm completion by email. Keep a minimal case log, never student designs. Reapply completed deletions following backup restoration.
 
 ## Reviews
 

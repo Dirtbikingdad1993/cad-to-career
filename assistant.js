@@ -1,9 +1,8 @@
-/* CAD to Career help assistant.
-   Public navigation and course guidance work offline. Live AI, when configured,
-   is handled through the authenticated Supabase Edge Function. Chat isn't stored. */
+/* Navigation and practice use public course material. Live answers require sign-in.
+   The React tutor owns the dialog, account changes and explicit memory controls. */
 (function(){
 "use strict";
-if(document.getElementById("cad-help-launcher"))return;
+
 const app=window.CAD_CONTENT||{lessons:[],projects:[]};
 const practice=Array.isArray(window.CAD_PRACTICE_PROJECTS)?window.CAD_PRACTICE_PROJECTS:[];
 const links=[
@@ -12,9 +11,9 @@ const links=[
  {keys:/\b(password|forgot|reset)\b/i,route:"#/forgot-password",label:"Reset password",text:"Choose Forgot password to request a reset email. The reset link should return to the public CAD to Career website."},
  {keys:/\b(cloud|sync|offline|save (my |the )?(work|progress)|backup|export progress)\b/i,route:"#/settings",label:"Open settings",text:"Signed-in lesson progress and CAD drawings save locally and synchronize to your private cloud workspace when connected. In Settings you can save online, download a backup, or sign out. Offline changes sync after reconnection; keep the app installed until Cloud saved appears."},
  {keys:/\b(certificate|credential|verified|certification)\b/i,route:"#/certificate",label:"View certificate requirements",text:"The free CAD Foundations certificate requires separately verified quizzes, practice confirmations, project evidence and authorized reviews. Completing extra practice projects does not grant verified credit. The credential is platform-issued, not an accredited license."},
- {keys:/\b(portfolio|submission|evidence|reviewer|submit a project)\b/i,route:"#/portfolio",label:"Open portfolio",text:"Your Portfolio shows assessed projects, submission evidence and review status. The five certification-track projects are separate from the additional self-reviewed challenges."},
+ {keys:/\b(portfolio|submission|evidence|reviewer|submit a project)\b/i,route:"#/portfolio",label:"Open portfolio",text:"Your Portfolio shows assessed projects, submission evidence and review status. The five certification-track projects are separate from the self-reviewed challenges."},
  {keys:/\b(dashboard|progress|completed lesson)\b/i,route:"#/dashboard",label:"Open dashboard",text:"Your Dashboard displays lesson confirmations and quiz practice. Check your cloud status before switching devices."},
- {keys:/\b(project|challenge|build something|make something)\b/i,route:"#/projects",label:"Browse projects",text:"Browse five assessed portfolio projects and twelve additional guided challenges, with CAD requirements, steps, deliverables and self-checks."},
+ {keys:/\b(project|challenge|build something|make something)\b/i,route:"#/projects",label:"Browse projects",text:"Browse five assessed portfolio projects and additional guided challenges, with CAD requirements, steps, deliverables and self-checks."},
  {keys:/\b(2d lab|cad lab|drawing tool|draw|geometry editor)\b/i,route:"#/lab/2d",label:"Open CAD drawing lab",text:"Use the 2D CAD Lab to draw rectangles and circles, enter measurements, edit geometry and export a drawing as SVG or JSON. The lab is not a full replacement for desktop CAD."},
  {keys:/\b(lesson|course|where (do|should) i start|start learning|beginner)\b/i,route:"#/courses",label:"Browse lessons",text:"Begin with the first CAD Foundations lesson, then work through the 53 lessons in order. Practice is free and works from a phone; desktop CAD is recommended for detailed modeling."}
 ];
@@ -54,42 +53,18 @@ function guidedReply(question){
  }
  const found=matchContent(question);if(found)return found;
  for(const link of links)if(link.keys.test(question))return {text:link.text,route:link.route,label:link.label};
- if(/\b(start|home|overview)\b/.test(q))return {text:"The Overview page starts your learning path. You can also use the navigation menu to open Courses, Projects, Dashboard, Portfolio and the 2D Lab.",route:"#/",label:"Open overview"};
+ if(/\b(start|home|overview)\b/.test(q))return {text:"Home starts your learning path. Open Courses or the 2D Lab below. Progress takes you to your dashboard.",route:"#/",label:"Open overview"};
  return {text:"I can help locate lessons, projects, your dashboard, the CAD lab, certificates and account settings. Ask about a specific topic or use the shortcuts below. For open-ended explanations, sign in and use the AI tutor when it is configured.",route:"#/courses",label:"Browse CAD courses"};
-}
-const shell=document.createElement("div");shell.className="cad-help-shell";
-shell.innerHTML='<button id="cad-help-launcher" type="button" aria-controls="cad-help-panel" aria-expanded="false" aria-label="Open CAD to Career help"><span aria-hidden="true">?</span><span>Help</span></button><section id="cad-help-panel" class="cad-help-panel" role="dialog" aria-labelledby="cad-help-heading" aria-modal="false" hidden><header class="cad-help-header"><div><strong id="cad-help-heading">CAD Learning Assistant</strong><small id="cad-help-mode">Course and navigation guide</small></div><button id="cad-help-close" class="cad-help-close" type="button" aria-label="Close help">×</button></header><div id="cad-help-log" class="cad-help-log" role="log" aria-live="polite" aria-relevant="additions"></div><div class="cad-help-suggestions" id="cad-help-suggestions"><button type="button" data-help-prompt="Where do I start learning CAD?">Start learning</button><button type="button" data-help-prompt="Show me projects">Projects</button><button type="button" data-help-prompt="How does cloud save work?">Saving progress</button><button type="button" data-help-prompt="Where is the 2D CAD Lab?">Drawing lab</button></div><form id="cad-help-form" class="cad-help-form"><label for="cad-help-input" class="sr-only">Ask a question</label><input id="cad-help-input" type="text" maxlength="800" autocomplete="off" placeholder="Ask about CAD or the app…" required/><button id="cad-help-send" type="submit">Send</button></form><div class="cad-help-disclaimer">Guidance may need checking against CAD references. Do not share passwords, private files or personal information here. No chat history is saved.</div></section>';
-document.body.appendChild(shell);
-const launcher=shell.querySelector("#cad-help-launcher"),panel=shell.querySelector("#cad-help-panel"),close=shell.querySelector("#cad-help-close");
-const form=shell.querySelector("#cad-help-form"),input=shell.querySelector("#cad-help-input"),log=shell.querySelector("#cad-help-log"),mode=shell.querySelector("#cad-help-mode"),send=shell.querySelector("#cad-help-send");
-let busy=false,aiRetryAfter=0;
-const history=[];
-function message(role,body,link,source){
- const row=document.createElement("div");row.className="cad-help-message "+(role==="user"?"cad-help-user":"cad-help-assistant");
- const label=document.createElement("small");
- label.textContent=role==="user"?"You":source==="model"?"Live AI tutor":source==="status"?"AI status":"Course guide · local";
- const text=document.createElement("p");text.textContent=clean(body);
- row.append(label,text);
- if(link&&/^#\/[a-z0-9\/-]*$/i.test(link.route||"")){
-  const a=document.createElement("a");a.href=link.route;a.textContent=link.label||"Open page";
-  a.addEventListener("click",()=>setOpen(false));row.appendChild(a);
- }
- log.appendChild(row);log.scrollTop=log.scrollHeight;
-}
-function setOpen(open){
- panel.hidden=!open;launcher.setAttribute("aria-expanded",String(open));
- if(open){if(!log.childElementCount)message("assistant","I can help you find features, look up lessons and projects, or ask live AI for explanations when you're signed in. Guide answers are labeled separately from AI answers.",null,"guide");input.focus()}
- else launcher.focus();
 }
 function navigationIntent(question){
  return /^(?:where (?:is|are|can i|do i)|(?:show|open|find|navigate|go to|take me)\b|how (?:do|can) i (?:find|open|navigate|get to|go to))/.test(clean(question).toLowerCase());
 }
 function statusFor(error){
- if(error?.code==="ai_key_missing")return "AI provider key not configured in Supabase. Ask the site owner to check Edge Function Secrets.";
+ if(error?.code==="ai_key_missing")return "The live AI is not connected yet. You can still use lessons, hints and practice here.";
  if(error?.code==="backend_not_configured")return "Tutor backend configuration is incomplete.";
  if(error?.code==="auth_unavailable"||error?.status===401)return "Your AI session could not be verified. Sign out and sign in again.";
  if(error?.code==="quota_unavailable")return "The tutor quota service is unavailable.";
- if(error?.code==="provider_credential_rejected")return "The AI provider rejected its API credential. The site owner needs to check the OpenAI key in Supabase.";
+ if(error?.code==="provider_credential_rejected")return "The live AI is temporarily unavailable. You can still use the course guide.";
  if(error?.code==="provider_quota_exceeded")return "The AI provider's usage or billing limit was reached. Course guidance remains available.";
  if(error?.code==="provider_request_failed")return "The AI provider returned a service error.";
  if(error?.status===429)return "Your AI question allowance was reached. You can still use the course guide.";
@@ -97,53 +72,28 @@ function statusFor(error){
  if(error?.status===503)return "The live tutor is temporarily unavailable or not configured.";
  return "Live AI could not be reached. Check your connection or try again.";
 }
-async function ask(question){
- if(busy)return;const q=clean(question);if(!q)return;
- input.value="";message("user",q);send.disabled=true;busy=true;
- const fallback=guidedReply(q),loggedIn=Boolean(window.CAD_CLOUD?.currentUser?.());
- const offline=navigator.onLine===false,navOnly=navigationIntent(q);
- let usedAI=false,modelText="",error=null;
- if(!navOnly && !offline && loggedIn && Date.now()>=aiRetryAfter && typeof window.CAD_CLOUD?.askTutor==="function"){
-  mode.textContent="Asking live AI…";
-  try{
-   const lesson=app.lessons.find(l=>location.hash==="#/learn/"+l.slug);
-   const context={route:location.hash.slice(0,100),lessonTitle:lesson?.title||"",lessonText:lesson?.body?.slice(0,650)||""};
+
+let aiRetryAfter=0;
+async function reply(question,context,history){
+ const q=clean(question);
+ const fallback=guidedReply(q);
+ const local={...fallback,source:"guide"};
+ if(!window.CAD_CLOUD?.currentUser?.()||!navigator.onLine||navigationIntent(q)||q.length<2)return local;
+ if(Date.now()<aiRetryAfter)return {...local,status:"Live AI is temporarily unavailable. You can try again in a minute."};
+ try{
    const response=await window.CAD_CLOUD.askTutor(q,context,history.slice(-4));
    if(response?.source==="model"&&typeof response.answer==="string"&&response.answer.trim()){
-    modelText=response.answer;message("assistant",modelText,{route:fallback.route,label:fallback.label},"model");
-    usedAI=true;mode.textContent="Live AI tutor · check important details";
-   }else{
-    error={code:"unverified_source"};
+     return {source:"model",text:response.answer,route:fallback.route,label:fallback.label};
    }
-  }catch(e){
-   error=e;
-  }
-  if(error){
-   if([404,503].includes(error.status))aiRetryAfter=Date.now()+60000;
-   else if(error.status===429)aiRetryAfter=Date.now()+60000;
-   mode.textContent="Course guide · live AI unavailable";
-   message("assistant",statusFor(error),null,"status");
-  }
+   return {...local,status:"Live AI returned an incomplete reply. Try the course guide."};
+ }catch(error){
+   if([404,429,502,503].includes(error.status))aiRetryAfter=Date.now()+60000;
+   return {...local,status:statusFor(error)};
  }
- if(!usedAI){
-  message("assistant",fallback.text,{route:fallback.route,label:fallback.label},"guide");
-  if(navOnly)mode.textContent="Course guide · navigation";
-  else if(offline)mode.textContent="Course guide · offline";
-  else if(!loggedIn)mode.textContent="Course guide · sign in for AI";
-  else if(error)mode.textContent="Course guide · live AI unavailable";
-  else if(Date.now()<aiRetryAfter)mode.textContent="Course guide · retry AI shortly";
-  else mode.textContent="Course guide · AI not used";
- }
- if(usedAI){
-  history.push({role:"user",content:q},{role:"assistant",content:modelText.slice(0,500)});
-  if(history.length>8)history.splice(0,history.length-8);
- }
- send.disabled=false;busy=false;input.focus();
 }
-launcher.addEventListener("click",()=>setOpen(panel.hidden));
-close.addEventListener("click",()=>setOpen(false));
-form.addEventListener("submit",e=>{e.preventDefault();ask(input.value)});
-shell.querySelectorAll("[data-help-prompt]").forEach(b=>b.addEventListener("click",()=>ask(b.getAttribute("data-help-prompt"))));
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!panel.hidden)setOpen(false)});
-window.CAD_ASSISTANT={open:()=>setOpen(true),ask:q=>{setOpen(true);return ask(q)}};
+window.addEventListener("cad-auth-change",()=>{aiRetryAfter=0});
+function launch(question){
+ window.dispatchEvent(new CustomEvent("cad-tutor-open",{detail:question}));
+}
+window.CAD_ASSISTANT={open:()=>launch(),ask:q=>launch(q),reply,guidedReply};
 })();

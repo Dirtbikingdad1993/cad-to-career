@@ -23,7 +23,7 @@ async function request(path,method,body,authed,options){
   if(options?.headers)Object.assign(headers,options.headers);
   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),Math.min(45000,Math.max(1000,Number(options?.timeoutMs)||20000)));
   try{
-    const res=await fetch(url+path,{method:method||"GET",headers:headers,body:body===undefined?undefined:body instanceof Blob||body instanceof File?body:JSON.stringify(body),signal:controller.signal});
+    const res=await fetch(url+path,{method:method||"GET",cache:options?.cache||"default",headers:headers,body:body===undefined?undefined:body instanceof Blob||body instanceof File?body:JSON.stringify(body),signal:controller.signal});
     const str=await res.text(),parsed=str?(str.startsWith("{")||str.startsWith("[")||str==="true"||str==="false"?JSON.parse(str):str):null;
     if(!res.ok){const error=new Error(errMessage(parsed,res.status));error.status=res.status;error.code=typeof parsed?.code==="string"?parsed.code:"";throw error}
     return parsed;
@@ -44,7 +44,7 @@ async function refresh(){
     acceptToken(result);
     return session.access_token;
   })();
-  try{return await refreshPromise}catch(e){storeSession(null);user=null;throw e}finally{refreshPromise=null}
+  try{return await refreshPromise}catch(e){storeSession(null);user=null;emit();throw e}finally{refreshPromise=null}
 }
 async function accessToken(){
   if(!session)throw Error("Please sign in to save online.");
@@ -153,6 +153,24 @@ async function assess(action,payload){
  const data=await request("/functions/v1/cad-assess","POST",Object.assign({action},payload||{}),true);
  return data;
 }
+// Only opt-in tutor data goes here. Keep practice imports, public exports and
+// cross-device workspace conflict resolution separate from private conversations.
+async function tutorMemory(owner,profile,version){
+  if(!owner||user?.id!==owner)throw Error("Account changed.");
+  const table="/rest/v1/cad_tutor_memory";
+  const where="?user_id=eq."+encodeURIComponent(owner);
+  if(profile===undefined){
+    const rows=await request(table+where+"&select=profile,version","GET",undefined,true,{cache:"no-store"});
+    return rows?.[0]||null;
+  }
+  if(profile===null&&!version)return null;
+  const filter=version?where+"&version=eq."+encodeURIComponent(version):"";
+  const method=profile===null?"DELETE":version?"PATCH":"POST";
+  const body=profile===null?undefined:version?{version:crypto.randomUUID(),profile}:{user_id:owner,profile};
+  const rows=await request(table+filter,method,body,true,{headers:{Prefer:"return=representation"}});
+  if(!rows?.length)throw Object.assign(Error("Tutor settings changed on another device."),{status:409});
+  return profile===null?null:rows[0];
+}
 async function askTutor(message,context,history){return request("/functions/v1/cad-help","POST",{message,context,history},true,{timeoutMs:40000})}
 async function officialStatus(){return assess("status")}
 async function getOfficialQuestions(lessonId){return assess("quiz_questions",{lessonId})}
@@ -185,7 +203,7 @@ uploadReady:()=>request("/rest/v1/rpc/cad_upload_ready","POST",{},true),acceptOA
   portfolioLoad:()=>portfolioAction("load"),portfolioSaveProfile:values=>portfolioAction("save_profile",values),
   portfolioSaveEntry:values=>portfolioAction("save_entry",values),portfolioDeleteEntry:submissionId=>portfolioAction("delete_entry",{submissionId}),
   portfolioRotateLink:()=>portfolioAction("rotate_link"),portfolioPublic,portfolioCover,
-init,signIn,signUp,signOut,sendRecovery,changePassword,loadWorkspace,saveWorkspace,askTutor,
+init,signIn,signUp,signOut,sendRecovery,changePassword,loadWorkspace,saveWorkspace,askTutor,tutorMemory,
   uploadEvidence,createSubmission,listSubmissions,getReviewInfo,assess,officialStatus,getOfficialQuestions,gradeOfficialQuiz,confirmOfficialExercise,gradeOfficialGeometry,loadReviewQueue,reviewProject,issueCertificate,verifyCertificate,signedEvidence,
   currentUser:()=>user,isRecovering:()=>recovery,configured:()=>Boolean(url&&publishable)};
 })();
