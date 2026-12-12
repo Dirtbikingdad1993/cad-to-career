@@ -136,13 +136,18 @@ function project(id){
  }else{
    html+='<section class="panel" data-margin-top="20"><h3>Save your project work</h3><p>Prepare your native CAD file, neutral export, drawing or render, and engineering notes. The files are private until reviewed and approved.</p><label class="field">Engineering notes<textarea id="draftNotes" data-id="'+id+'" placeholder="Dimensions, constraints, design choices and evidence...">'+escapeHtml(draft)+'</textarea></label><div class="actions"><button type="button" class="btn" id="saveDraft" data-id="'+id+'">Save draft notes'+(cloudUser()?' to cloud':' on this device')+'</button></div>';
    if(cloudUser()){
-     html+='<form id="submissionForm" data-id="'+id+'" class="stack" data-margin-top="20"><label class="field">Select evidence files (up to 8, maximum 25 MB each)<input type="file" id="submissionFiles" name="files" multiple required accept=".fcstd,.step,.stp,.pdf,.blend,.png,.jpg,.jpeg,.obj,.stl,.dxf,.glb,.json,.svg"/></label><label class="field">Submission rationale<textarea name="notes" required maxlength="12000" placeholder="Explain design intent, dimensions, how files can be verified and manufacturing decisions.">'+escapeHtml(draft)+'</textarea></label><button type="submit" class="btn primary">Upload privately & request human review</button><div id="submissionResult" role="status"></div><p class="smalltext muted">Uploads remain private. Submission creates a Needs Review record; it does not award project completion or a certificate. Allowed file types are checked before upload.</p></form>';
+     html+='<p id="uploadAvailability" role="status">Checking secure upload availability…</p><form hidden id="submissionForm" data-id="'+id+'" class="stack" data-margin-top="20"><label class="field">Select evidence files (up to 8, maximum 25 MB each)<input type="file" id="submissionFiles" name="files" multiple required accept=".fcstd,.step,.stp,.pdf,.blend,.png,.jpg,.jpeg,.obj,.stl,.dxf,.glb,.json"/></label><label class="field">Submission rationale<textarea name="notes" required maxlength="12000" placeholder="Explain design intent, dimensions, how files can be verified and manufacturing decisions.">'+escapeHtml(draft)+'</textarea></label><button type="submit" class="btn primary">Upload privately & request human review</button><div id="submissionResult" role="status"></div><p class="smalltext muted">Uploads remain private. Submission creates a Needs Review record; it does not award project completion or a certificate. Allowed file types are checked before upload.</p></form>';
    }else{
      html+='<div class="notice" data-margin-top="18">Create a free account to upload CAD files privately and submit them for review. <a href="#/register"><strong>Create account</strong></a></div>';
    }
    html+='</section>';
  }
  layout(html,p.title);
+ const availability=document.getElementById("uploadAvailability"),submission=document.getElementById("submissionForm");
+ if(availability&&submission&&window.CAD_CLOUD?.uploadReady)CAD_CLOUD.uploadReady().catch(()=>false).then(ready=>{
+   submission.hidden=ready!==true;
+   availability.textContent=ready===true?"Files are quarantined for scanning before review.":"Uploads are paused or your storage limit has been reached. Save your notes and keep your CAD files on your device.";
+ });
 }
 function download(name,content,type){var blob=new Blob([content],{type:type||"application/json"});var url=URL.createObjectURL(blob);var a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},1000)}
 function num(id,fallback){var e=document.getElementById(id);return e?Number(e.value):fallback}
@@ -470,6 +475,7 @@ async function loadReviewerQueue(){
   const data=await CAD_CLOUD.loadReviewQueue(),list=data.pending||[];
   if(!list.length){target.innerHTML='<div class="notice">No submissions are waiting for review.</div>';return}
   target.innerHTML=list.map(function(sub){
+   if(sub.clearance!=="cleared")return '<section class="panel"><h3>Project '+Number(sub.project_id)+'</h3><p>'+escapeHtml(sub.id)+' · '+(sub.clearance==="blocked"?"File screening failed. Contact the operator.":"Quarantined pending file screening.")+'</p></section>';
    const files=(sub.evidence_paths||[]).map(function(path,i){return '<button type="button" class="btn small" data-review-file="'+escapeHtml(path)+'" data-submission-id="'+escapeHtml(sub.id)+'">Open evidence '+(i+1)+' ↗</button>'}).join(" ");
    return '<section class="panel"><div class="row between"><h3>Project '+Number(sub.project_id)+' · '+escapeHtml(sub.id)+'</h3><span class="badge pending">Needs review</span></div><p class="smalltext muted">Submitted '+escapeHtml(new Date(sub.submitted_at).toLocaleString())+'</p><p>'+escapeHtml(sub.submitted_notes||"")+'</p><div class="actions">'+files+'</div><form class="reviewForm stack" data-id="'+escapeHtml(sub.id)+'" data-margin-top="20"><div class="fields"><label class="field">Score (0–100)<input type="number" name="score" min="0" max="100" required/></label><label class="field">Decision<select name="verdict" required><option value="changes_requested">Request changes</option><option value="approved">Approve</option><option value="rejected">Reject</option></select></label></div><label class="field">Rubric feedback<textarea name="feedback" maxlength="2500" placeholder="Document dimensional findings and requested fixes"></textarea></label><button class="btn primary" type="submit">Submit authenticated review</button><div role="status" class="reviewResult"></div></form></section>';
   }).join("");
@@ -598,7 +604,7 @@ document.addEventListener("submit",async function(e){
  const output=document.getElementById("submissionResult");
  const files=Array.from(form.querySelector('input[type="file"]').files||[]);
  const notes=String(new FormData(form).get("notes")||"").trim();
- const allowed=/\.(fcstd|step|stp|pdf|blend|png|jpg|jpeg|obj|stl|dxf|glb|json|svg)$/i;
+ const allowed=/\.(fcstd|step|stp|pdf|blend|png|jpg|jpeg|obj|stl|dxf|glb|json)$/i;
  try{
   if(!cloudUser())throw Error("Sign in before submitting files.");
   if(!Number.isInteger(projectId)||projectId<2||projectId>5)throw Error("Invalid project.");
