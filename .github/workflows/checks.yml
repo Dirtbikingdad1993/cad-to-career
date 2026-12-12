@@ -45,5 +45,5 @@ jobs:
         run: |
           python3 -m venv /tmp/cad-browser
           /tmp/cad-browser/bin/pip install playwright==1.56.0
-          /tmp/cad-browser/bin/playwright install chromium --only-shell
+          export CHROMIUM_PATH="$(command -v google-chrome)"
           /tmp/cad-browser/bin/python tests/browser.py

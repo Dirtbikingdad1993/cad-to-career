@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 // Only these files belong in the public static site. Repository, operational,
 // test, and backend files stay outside the deployment output directory.
 const files = [
-  'index.html', 'social-auth.js', 'portfolio-ui.js', 'app.js', 'assistant.js', 'data.js', 'practice-projects.js', 'expanded-curriculum.js', 'lesson-guides.js', 'cloud-config.js', 'cloud.js',
+  'index.html', 'qr.js', 'social-auth.js', 'portfolio-ui.js', 'app.js', 'assistant.js', 'data.js', 'practice-projects.js', 'expanded-curriculum.js', 'lesson-guides.js', 'cloud-config.js', 'cloud.js',
   'styles.css', 'icon.svg', 'manifest.webmanifest', 'sw.js', 'robots.txt',
   'courses.html', 'cad-units.html', 'cad-dimensioning.html', 'cad-parametric-sketches.html', 'sitemap.xml',
   'privacy.html', 'terms.html', 'support.html', 'support.js', 'funding-config.js', 'verify.html', 'verify.js', 'verify.css',

@@ -22,3 +22,14 @@ test('merge keeps separate edits and asks for conflicting drawing choices',()=>{
  assert.equal(merged.drafts[1],'one');assert.equal(merged.drafts[2],'two');
  ctx.confirm=()=>true;assert.equal(ctx.mergeWorkspace(base,left,right).lab[0].d,3);
 });
+test('nameplate practice checks dimensions and exports four edges and holes in millimeters',()=>{
+ const s=read('app.js'),ctx={};
+ vm.runInNewContext(s.slice(s.indexOf('function exportDxf'),s.indexOf('function lab()')),ctx);
+ const drawing=[{type:'rect',x:0,y:0,w:160,h:55}];
+ for(const x of [12,148])for(const y of [12,43])drawing.push({type:'circle',x,y,d:5});
+ assert.equal(ctx.practiceFit(drawing,160,55,5,12).length,0);
+ const out=ctx.exportDxf(drawing);
+ assert.equal(out.match(/LINE/g).length,4);assert.equal(out.match(/CIRCLE/g).length,4);
+ assert.ok(out.includes('$INSUNITS\r\n70\r\n4'));
+ drawing[1].d=6;assert.ok(ctx.practiceFit(drawing,160,55,5,12).length);
+});
