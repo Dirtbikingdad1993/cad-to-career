@@ -1,28 +1,15 @@
 # CAD to Career — public launch checklist
 
-## Live audit — November 18, 2026
+## Release status · December 11, 2026
 
-**Status:** Public course and PWA are deployed, but do not advertise unrestricted enrollment or verified certificates yet.
+**Public course preview available. Unrestricted enrollment and verified graduation still need live evidence.**
 
-**Confirmed:**
-- Vercel production and public URLs: deployment READY. Public lessons and course routes exist in the repository; external crawler/indexing verification remains pending.
-- Signup and recovery redirects: source now pins `https://cad-to-career.vercel.app/`; production commit `cb23f3d` deployed.
-- Real-user tests: account creation/confirmation and password sign-in worked for test accounts; lesson progress restored after reopening, appeared on a second device, and manual plus automatic offline-to-cloud synchronization passed.
-- Supabase public workspace RLS enabled; a saved completed-lesson record was observed. Independent student A/B isolation and comprehensive reviewer/file security still require production QA.
-- Recent frontend: rate-limited email requests now display an actionable message instead of raw provider wording.
-
-**Blocking public enrollment / wide launch:**
-1. **Transactional email** — Supabase built-in SMTP returned "email rate exceeded"; set up custom SMTP with a verified sending domain and test a *non-team* signup, confirmation redirect, and password reset. Keep email confirmation enabled. [SMTP settings](https://supabase.com/dashboard/project/kcerxxauczxydmexcdly/auth/smtp) and [rate limits](https://supabase.com/dashboard/project/kcerxxauczxydmexcdly/auth/rate-limits).
-2. **Policy/operator details** — designate a support/privacy contact, publish a concrete account deletion and retention process and update preview privacy/terms before broad enrollment.
-3. **Untrusted evidence uploads** — validate file signatures and scan uploaded files server-side, plus orphan cleanup and storage quota monitoring before inviting arbitrary public submissions.
-4. **Reviewer setup and assessment QA** — assign a verified owner-only reviewer role, test two-user access controls, independent reviews, certificates, revocations and read-only public credential verification.
-5. **Security and observability** — review the leaked-password protection warning in Supabase; confirm monitoring and abuse protection without weakening login or making an unapproved paid upgrade.
-6. **SEO/marketing validation** — sitemap and robots files exist; indexing and external crawlability have not been independently confirmed.
-
-**Public release scope today:** The free course can be shared as a public preview; do not promise seamless general-purpose signup or official certification until the gates above pass.
-
----
-
+- #41 reconciled nine current dependency updates in the separate Base44 app. #42 delivered the React and TypeScript learning interface. GitHub checks passed and Vercel served the exact tested production bundle. The owner approved the foundation.
+- The automated browser exercise used two isolated HTTP fixtures. It covered the first four lessons, incorrect and correct feedback, different CAD models, logout and restoration at 360 and 1280 px. Database transactions checked learner isolation, reviewer rights, score validation, history visibility and revocation, then rolled back. The synthetic transactions did not issue an actual credential.
+- Email registration and confirmation are enabled. The public provider settings show the four optional social providers disabled. The read-only GitHub URL check reported no configured management token. The exact private URL settings, sender configuration, external mail delivery and real reset flow remain unverified.
+- One confirmed reviewer has access. The operator, retention terms and verified deletion process are published. Verify the contact and operational response separately. The database reported no recent scanner heartbeat. Keep uploads paused until a real worker passes the checks in [operations](launch-operations.md).
+- Supabase reports a leaked-password protection warning. Review this separately before broad release. Verify alerts, abuse controls, account recovery, accessibility and search indexing.
+- Follow [real-device acceptance](DEVICE_ACCEPTANCE.md) and record redacted evidence for issues 2, 4, 7, 10 and 15. Do not infer a successful run from a green build.
 
 Supabase project: `kcerxxauczxydmexcdly` (CAD to Career).
 
@@ -57,15 +44,7 @@ Verify:
 - sign-out removes account session from that device.
 
 ## 3. Reviewer activation
-**Current live state:** test/student accounts have been confirmed, but no reviewer membership was present in the most recent database audit. Do not insert an arbitrary or unverified email.
-
-1. Register your actual owner account at [CAD to Career](https://cad-to-career.vercel.app/#/register), after SMTP and URL redirects are working.
-2. Open the verification email and confirm the account.
-3. Open [Supabase SQL Editor](https://supabase.com/dashboard/project/kcerxxauczxydmexcdly/sql/new).
-4. Open the repository's [`scripts/bootstrap-reviewer.sql`](https://github.com/Dirtbikingdad1993/cad-to-career/blob/main/scripts/bootstrap-reviewer.sql). Replace the placeholder with the exact verified owner account email and execute it in SQL Editor. This script fails explicitly if the account does not exist or has not verified its email.
-5. Sign in as that account and visit `https://cad-to-career.vercel.app/#/reviewer`.
-
-**Security confirmed:** Students have no direct INSERT/UPDATE/DELETE access to reviewer memberships, grades, project approvals or certificates. The reviewer service uses authenticated server-side membership checks and atomic database approvals. In rolled-back database tests, self-review, duplicate approvals, capstone approval below 85/100 and forged student approvals were rejected.
+One confirmed reviewer was present in the December 11 audit. No additional grant is needed for that reviewer. For a future authorized change, confirm the account privately, verify the email and use the reviewed [bootstrap procedure](../scripts/bootstrap-reviewer.sql). Verify student denial and independent decisions. Never grant a role from user-editable profile metadata.
 
 ## 4. Release checks
 - Student A cannot read Student B's workspace or uploads.
@@ -74,7 +53,7 @@ Verify:
 - Certificate must require every quiz pass, exercise confirmation, project approval and confirmed email.
 - Public credential verification reveals name, issue date, validity, program only.
 - Test on Android phones, desktop browsers and offline-to-online transitions.
-- Complete legal operator contact, retention/deletion policy and storage malware screening before wide distribution.
+- Exercise the published operator contact and deletion process, and verify malware screening before wide distribution.
 
 ## 5. Release evidence and responsibilities
 

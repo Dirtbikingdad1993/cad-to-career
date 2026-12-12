@@ -1,0 +1,11 @@
+[Unit]
+Description=Schedule private CAD evidence screening
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=5min
+AccuracySec=15s
+Unit=cad-evidence.service
+
+[Install]
+WantedBy=timers.target

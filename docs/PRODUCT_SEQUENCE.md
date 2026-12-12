@@ -1,12 +1,12 @@
 # CAD to Career — product and revenue sequence
-Updated: 2026-11-13 · status: implementation and planning, **not customer validation**
+Updated December 11, 2026. Customer validation remains pending.
 
 ## Nonnegotiable product promise
 Individuals can learn CAD, complete core exercises, and assemble a portfolio **for free**. No educational activity or earned credential is automatically verified. A learner's self-claim, a deterministic geometry check, a reviewer approval, and certificate issuance are separate states. The platform does not offer an accredited professional license or guaranteed job.
 
 ## Stage 1 — Free learning and trusted learner portfolios (first; maintain indefinitely)
 
-Existing independent GitHub app: 20 free lessons, browser 2D drafting lab, practice quiz feedback, local learning progress, Supabase sign-in and saved workspace code, private project evidence uploads and signed reviewer access logic. Backend code for quiz/project assessment and minimal-data certificate verification is present. Its **deployment and end-to-end operation must be verified** before calling any of these production ready.
+Existing independent GitHub app: 20 core lessons and 33 additional free lessons, browser 2D drafting lab, practice quiz feedback, local learning progress, Supabase sign-in and saved workspace code, private project evidence uploads and signed reviewer access logic. Backend code for quiz/project assessment and minimal-data certificate verification is present. Its **deployment and end-to-end operation must be verified** before calling any of these production ready.
 
 New: `/verify.html` — public read-only UUID verification UI using `cad-verify`. The UI never issues a credential, requests passwords, or claims a certificate valid unless the server returns `valid:true` and it is not revoked.
 
@@ -35,6 +35,8 @@ Real dashboard must be built as a separate access-controlled service before pilo
 
 Suggested stage-exit targets (hypotheses, not observed): ≥3 active pilot organizations; ≥70% of invited instructors report the evidence/verification workflow useful; ≥2 willing to pay for renewal; no unresolved cross-tenant access defects. Revise after actual interviews.
 
+The separate, authenticated [group reporting workflow](PILOT_OUTREACH.md) requires operator-provisioned group seats, an active agreement and learner consent. No group is activated in the migration. The public demo remains isolated.
+
 ## Stage 3 — Recruiting (deliberately gated)
 
 Do not launch a job board or promise hiring until a meaningful pool of **real reviewer-confirmed portfolios** and employers exists. Suggested checkpoint to reconsider: ≥50 learners with externally reviewed evidence, ≥2 employers requesting qualified candidates, job listing moderation policy, ability to handle privacy/consent requests and clear recruiter payment terms. These are decision thresholds, not currently met.
@@ -49,3 +51,8 @@ When enabled: optional learner-controlled public portfolio, explicit recruiter c
 5. Advertisements only if ever appropriate, separate from assessment and never essential to payroll or hosting.
 
 No business revenue, partner organizations, recruiting placements, paid dashboard customers or affiliate approvals have been confirmed.
+
+
+## Recruiting gate review · December 11, 2026
+
+The public profile count alone is below the proposed minimum of 50, even before checking independent reviews. No employer requests or renewal intent were assumed. Keep recruiting and employer browsing disabled. Before reopening the decision, verify at least 50 consenting learners with independently reviewed work, two independent employer requests, paid pilot outcomes, abuse and withdrawal handling, terms for verified postings and an explicit owner decision. Portfolio publication, classroom reporting and contact permission are separate choices. No roster or evidence file belongs in a recruiting export.

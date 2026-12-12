@@ -15,6 +15,8 @@ http=ThreadingHTTPServer(('127.0.0.1',0),Site)
 Thread(target=http.serve_forever,daemon=True).start()
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
+    from verifier import check_verifier
+    check_verifier(browser, f"http://127.0.0.1:{http.server_port}")
     from journey import check_journey
     check_journey(browser, f"http://127.0.0.1:{http.server_port}")
     for width in [360,1280]:
@@ -24,7 +26,7 @@ with sync_playwright() as pw:
         page.on('pageerror',lambda e:errors.append(str(e)))
         page.route('**/*',lambda r:r.abort() if r.request.url.startswith('https:') else r.continue_())
         page.goto(f'http://127.0.0.1:{http.server_port}/')
-        for url in ['courses','careers','workshop/placement','workshop/drills','workshop/desktop','workshop/fits','projects','portfolio','login','register','settings','dashboard','certificate']+['learn/lesson-'+str(i) for i in range(1,54)]+['projects/'+str(i) for i in range(1,6)]+['projects/practice/'+slug for slug in page.evaluate('CAD_PRACTICE_PROJECTS.map(p=>p.slug)')]+['lab/2d']:
+        for url in ['courses','careers','workshop/placement','workshop/drills','workshop/desktop','workshop/fits','projects','portfolio','training','login','register','settings','dashboard','certificate']+['learn/lesson-'+str(i) for i in range(1,54)]+['projects/'+str(i) for i in range(1,6)]+['projects/practice/'+slug for slug in page.evaluate('CAD_PRACTICE_PROJECTS.map(p=>p.slug)')]+['lab/2d']:
             page.evaluate('(url)=>new Promise(done=>{addEventListener("hashchange",()=>requestAnimationFrame(()=>done()),{once:true}); location.hash="/"+url})',url)
             assert page.locator('h1').count() and 'not found' not in page.locator('h1').first.inner_text().lower(),url
             assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+2'),(width,url)
@@ -171,6 +173,30 @@ with sync_playwright() as pw:
             loadReviewQueue:async()=>({workload:{waiting:1,ready:1,blocked:0,oldest:date,overdue:1,recent:1},history:[review],pending:[{id:'entry',project_id:2,submitted_at:date,user_id:'other',submitted_notes:'Sample',evidence_paths:[],clearance:'cleared'}]})
           })
         }""")
+        page.evaluate('''()=>{
+          const dates={starts:"2026-01-01T00:00:00Z",ends:new Date(Date.now()+1000*3600).toISOString()};
+          const a={id:"member",organization:"Training fixture",label:"Day",role:"learner",sharing:false,totals:null,...dates};
+          const b={id:"lead",organization:"=Test()",label:"Evening",role:"instructor",sharing:false,...dates,totals:{learners:5,quizPasses:9,geometry:2,reviewed:1}};
+          window.exampleGroup=b;
+          CAD_CLOUD.trainingSummary=async()=>structuredClone([a,b]);
+          CAD_CLOUD.trainingConsent=async(id,value)=>{if(id!==a.id)throw Error("wrong group");return a.sharing=value}
+        }''')
+        go('training')
+        page.get_by_role('button',name='Include my results in group totals').click()
+        page.get_by_role('button',name='Withdraw sharing').click()
+        page.get_by_text('Sharing withdrawn.').wait_for()
+        group=page.get_by_label('Organization and group')
+        group.select_option('lead')
+        assert page.get_by_text('Reviewed projects approved').is_visible()
+        download=page.get_by_role('button',name='Download group totals (CSV)')
+        with page.expect_download() as file:
+            download.click()
+        assert file.value.path().read_text().splitlines()==['participating_learners,official_quiz_passes,verified_plates,reviewed_projects','5,9,2,1']
+        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+2')
+        page.evaluate('exampleGroup.totals=null')
+        download.click()
+        page.get_by_text('This group no longer has a report available.').wait_for()
+        assert not download.count()
         go('certificate')
         page.click('#refreshVerified')
         page.wait_for_selector('#printableCertificate img')

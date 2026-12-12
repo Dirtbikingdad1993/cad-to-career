@@ -38,3 +38,22 @@ CAD to Career
 
 ## Revenue and tracking review
 Track applications, approvals, links used, clearly disclosed clicks, purchases (only when provided by the approved partner), refunds, net receipts and the percentage of platform revenue from affiliates. Prioritize B2B training services and other diversified sources so ads and affiliate income cannot become a dependency.
+
+## US publisher review · December 11, 2026
+
+No submission or consent to terms is recorded. All rates and attribution windows below are public offer descriptions. Confirm the current US contract, permitted education claims and qualifying purchases before accepting a program. Keep all billing, tax and application details private.
+
+| Candidate | What a prospective publisher can verify | What still needs a network decision |
+|---|---|---|
+| [Autodesk](https://www.autodesk.com/affiliate-program/overview) via [CJ](https://www.autodesk.com/affiliate-program/faq) | The US site invites applications, advertises commissions starting at 7% and a 60-day cookie, and directs publishers to CJ. | Confirm approved domains, US product exclusions, education traffic, actual rate, payout method and threshold with CJ. |
+| [Prusa](https://partner.prusa3d.com/affiliates/) | The [FAQ](https://partner.prusa3d.com/affiliates/faq.php) and landing page describe 3%, 30 days, monthly bank payouts at a $100 minimum and exclusions for coupon or cashback sites. | Confirm US publisher and bank eligibility, qualifying SKUs, reversals and currency. |
+| [Bambu Lab on Awin](https://ui.awin.com/merchant-profile/46345?setLocale=en_GB) | The listed offer describes 15 days and variable product rates. | Verify the US merchant ID, storefront, application costs if any, payout thresholds and the US rate card. A UK locale listing alone cannot establish these. |
+| [PCBWay](https://www.pcbway.com/helpcenter/promotions/Do_you_have_an_Affiliate_Program_.html) | An older program page mentions a publisher portal. The separate [referral program](https://www.pcbway.com/helpcenter/promotions/How_does_the_referral_program_work_.html) awards coupons. | Require written confirmation of current US cash affiliate availability, attribution, withdrawal, currency and reversals. Exclude coupons from revenue. |
+
+### Publication and reconciliation
+
+Only after explicit approval, place “CAD to Career may earn a commission if you buy through this link” visibly next to each commercial link. Mark the link `rel="sponsored noopener"`. Offer the corresponding free course or software link in the same section. No commercial clicks are needed for any lesson or grade. No referral links have been inserted.
+
+Keep one private JSONL file outside the repository. Run `node scripts/affiliate-ledger.mjs /private/path/events.jsonl`. Each event has a globally unique opaque `id`, `partner` (autodesk-cj, prusa, bambu-awin or pcbway), `day` (YYYY-MM-DD), `type` and integer USD `cents`. A referral uses zero cents. For a commission, record only the amount credited by the partner. A refund uses a positive amount and a `ref` matching the original commission ID. Process adjustments after the original commission, including adjustments from later quarters. Do not include order details, user IDs, email or student data. The tool rejects duplicates, excessive reversals, unknown fields and advertising events.
+
+Reconcile quarterly per network with the private payout statements. Keep ads, coupon credits and bank receipts separate. Sum gross commission less reversals and review the impact on editorial independence. Re-check the US program terms and remove links if they no longer serve learners. An empty file produces no activity.

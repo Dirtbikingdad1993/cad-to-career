@@ -14,6 +14,9 @@
     heading.textContent = title;
     description.textContent = message;
     details.hidden = !cert;
+    if (!cert) {
+      for (const field of ["cert-name","cert-program","cert-id","cert-date"]) document.getElementById(field).textContent = "";
+    }
     if (cert) {
       document.getElementById("cert-name").textContent = cert.name || "Not provided";
       document.getElementById("cert-program").textContent = cert.program || "CAD to Career";
@@ -36,6 +39,7 @@
       return;
     }
     button.disabled = true;
+    input.readOnly = true;
     show("loading", "Checking the certificate…", "Contacting the independent certificate register.");
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 12000);
@@ -46,6 +50,11 @@
       if (!response.ok) throw new Error("The verification service did not respond successfully.");
       const data = await response.json();
       if (data && data.valid === true && data.revoked !== true) {
+        if (typeof data.id !== "string" || data.id.toLowerCase() !== id.toLowerCase() ||
+            data.program !== "CAD Foundations" || typeof data.name !== "string" || !data.name.trim() ||
+            typeof data.issuedAt !== "string" || !Number.isFinite(Date.parse(data.issuedAt))) {
+          throw new Error("The register did not return a matching award.");
+        }
         show("valid", "Certificate currently valid", "The issuer records this certificate as issued and not revoked.", data);
       } else if (data && data.revoked === true) {
         show("invalid", "Certificate revoked", "This certificate is no longer valid.");
@@ -59,6 +68,7 @@
     } finally {
       clearTimeout(timeout);
       button.disabled = false;
+      input.readOnly = false;
     }
   }
   form.addEventListener("submit", function (event) {
@@ -67,7 +77,7 @@
   });
   const supplied = new URLSearchParams(location.search).get("id");
   if (supplied) {
-    input.value = supplied.slice(0, 36);
-    verify(input.value);
+    input.value = UUID.test(supplied) ? supplied : "";
+    verify(supplied);
   }
 })();
