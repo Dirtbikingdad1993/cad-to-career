@@ -15,6 +15,8 @@ http=ThreadingHTTPServer(('127.0.0.1',0),Site)
 Thread(target=http.serve_forever,daemon=True).start()
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
+    from verifier import check_verifier
+    check_verifier(browser, f"http://127.0.0.1:{http.server_port}")
     from journey import check_journey
     check_journey(browser, f"http://127.0.0.1:{http.server_port}")
     for width in [360,1280]:
